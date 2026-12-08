@@ -1,0 +1,26 @@
+[package]
+name = "qb-dataframe"
+version = "2.2.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+rust-version = "1.100"
+description = "The `dataframe` package of QBNex: the qb_dataframe library behind the dataframe module (tables of named columns, like pandas). Pure Rust, no other QBNex crate."
+repository = "https://github.com/thirawat27/dataframe"
+publish = false
+
+[lib]
+name = "qb_dataframe"
+path = "src/lib.rs"
+# cdylib: the library the QBNex runner opens at run time (DECLARE DYNAMIC LIBRARY "qb_dataframe");
+# rlib: so the tests can call the frame code and the exports directly
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+debug = false
+panic = "abort"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev]
+panic = "abort"

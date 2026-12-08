@@ -1,0 +1,4 @@
+/target
+/lib
+*.zip
+__pycache__/
