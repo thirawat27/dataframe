@@ -51,4 +51,7 @@ Linux and macOS and attaches one zip per system, and the
 
 ## License
 
-GPL-3.0-or-later ([LICENSE](LICENSE)). The library uses no other Rust crate.
+GPL-3.0-or-later ([LICENSE](LICENSE)), with the QBNex Compiled Program Exception
+([LICENSE-EXCEPTION.txt](LICENSE-EXCEPTION.txt)): a program you write that imports dataframe is
+yours, and you may license and sell it under any terms without publishing its source. The library
+uses no other Rust crate.

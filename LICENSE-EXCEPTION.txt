@@ -1,0 +1,26 @@
+QBNex Compiled Program Exception, version 1.0, as applied to dataframe
+
+Copyright (C) 2026 Thirawat Sinlapasomsak
+
+The dataframe package is licensed under the GNU General Public License,
+version 3 or later ("GPLv3"), with the QBNex Compiled Program Exception,
+version 1.0. The text of the exception is the file LICENSE-EXCEPTION.txt of
+QBNex: https://github.com/thirawat27/QBNex/blob/main/LICENSE-EXCEPTION.txt
+
+For this package the exception reads as follows.
+
+- "Runtime" also means the parts of dataframe that a compiled program carries
+  or loads: the native library qb_dataframe and the BASIC files under bas/
+  that a program imports.
+
+- Where sections 3 and 4 of the exception speak of QBNex, they also mean
+  dataframe: the permission does not cover conveying dataframe itself, or a
+  modified version of it, other than inside a Compiled Program, and a
+  modified dataframe keeps the exception only if it is released under the
+  GPLv3 with it.
+
+- dataframe contains no code written by others and uses no other Rust crate,
+  so no further notices apply.
+
+In short: a program you write that imports dataframe is yours. You may license
+and sell it under any terms without publishing its source.
