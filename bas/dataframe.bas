@@ -13,7 +13,7 @@
 '   adults = DF_Filter&(df, "age >= 18 and city = 'Bangkok'")
 '   byDept = DF_GroupBy&(adults, "dept", "salary:mean, id:count")
 '
-' Tensors for training: the module 'dfai' of the ai package (DF_ToTensor&,
+' Tensors for training: the module 'dfai' of the mlkit package (DF_ToTensor&,
 ' DF_FromTensor&, DF_Column&, DF_SetColumn&, DF_Where&). Here numbers leave and
 ' enter a frame as text (DF_Values$, DF_FromValues&, DF_ColumnValues$,
 ' DF_SetColumnValues&, DF_WhereValues&): the shape on the first line ("20, 3"),

@@ -2,7 +2,7 @@
 //!
 //! The dataframe and tensor libraries are separate packages with separate handle stores,
 //! so a tensor handle means nothing here. Instead the BASIC module `dfai` asks one library
-//! for the numbers as text and gives that text to the other. The `ai` package reads and
+//! for the numbers as text and gives that text to the other. The `mlkit` package reads and
 //! writes the same form (`qb_ml_values_text` / `qb_ml_from_values_text`).
 //!
 //! The form: the first line is the shape (sizes split by commas, `3, 2`; empty for a

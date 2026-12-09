@@ -5,8 +5,8 @@
 //! - [`ffi`]: the `qb_df_*` functions the BASIC module `bas/dataframe.bas` reaches with
 //!   `DECLARE DYNAMIC LIBRARY "qb_dataframe"`.
 //!
-//! The library stands alone: it needs neither the `ai` package nor qb-ml. Numbers travel to
-//! and from tensors as text (see [`values`]), which the `dfai` module of the `ai` package
+//! The library stands alone: it needs neither the `mlkit` package nor its library. Numbers travel to
+//! and from tensors as text (see [`values`]), which the `dfai` module of the `mlkit` package
 //! passes between the two libraries, so no handle ever crosses from one library to the other.
 
 #![deny(unsafe_op_in_unsafe_fn)]
