@@ -8,6 +8,10 @@ merge, missing values, and statistics.
 qbit install dataframe
 ```
 
+Update it with `qbit update dataframe`. In a project (a folder with `qbnex.toml`; `qbit init` makes
+one), `qbit install dataframe` also pins the version in `qbnex.lock`, so every computer builds with the
+same one. More packages: [qbit registry](https://github.com/thirawat27/qbit-registry).
+
 ```basic
 '$IMPORT:'dataframe'
 df = DF_ReadCSV("people.csv")
@@ -21,9 +25,8 @@ the first line, then one row per line. The `dfai` module of the
 
 A program that imports the module needs the library next to it
 (`qb_dataframe.dll`, `libqb_dataframe.so` or `libqb_dataframe.dylib`); `qb`
-copies it there when it builds the program. The manual:
-[standard library](https://github.com/thirawat27/QBNex/blob/main/docs/manual/en/stdlib.md#dataframe)
-and [packages](https://github.com/thirawat27/QBNex/blob/main/docs/manual/en/packages.md).
+copies it there when it builds the program. Every function is described in the
+[module reference](https://github.com/thirawat27/QBNex/blob/main/docs/manual/en/stdlib.md#dataframe).
 
 ## Layout
 
