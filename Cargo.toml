@@ -2,7 +2,7 @@
 name = "qb-dataframe"
 version = "0.1.1"
 edition = "2024"
-license = "GPL-3.0-or-later"
+license = "MIT"
 rust-version = "1.100"
 description = "The `dataframe` package of QBNex: the qb_dataframe library behind the dataframe module (tables of named columns, like pandas). Pure Rust, no other QBNex crate."
 repository = "https://github.com/thirawat27/dataframe"
