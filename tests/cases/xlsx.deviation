@@ -1,0 +1,1 @@
+QBNex extension with no QB64 counterpart (the Excel files of the dataframe package, written and read in BASIC). Expected output checked by hand; the files it writes were also opened with openpyxl.

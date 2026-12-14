@@ -1,0 +1,55 @@
+[Content_Types].xml, _rels/.rels, xl/workbook.xml, xl/_rels/workbook.xml.rels, xl/styles.xml, xl/sharedStrings.xml, xl/worksheets/sheet1.xml
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="People" sheetId="1" r:id="rId1"/></sheets></workbook>
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="14" uniqueCount="13"><si><t>name</t></si><si><t>age</t></si><si><t>city</t></si><si><t>salary</t></si><si><t>Ann</t></si><si><t>Bangkok</t></si><si><t>Bob</t></si><si><t>ภูเก็ต</t></si><si><t>Cat</t></si><si><t>Dan</t></si><si><t>say &quot;hi&quot;, &lt;ok&gt; &amp; go</t></si><si><t>Eve</t></si><si><t xml:space="preserve">  padded  </t></si></sst>
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:D6"/><cols><col min="1" max="1" width="8" customWidth="1"/><col min="2" max="2" width="8" customWidth="1"/><col min="3" max="3" width="21" customWidth="1"/><col min="4" max="4" width="9" customWidth="1"/></cols><sheetData><row r="1"><c r="A1" s="1" t="s"><v>0</v></c><c r="B1" s="1" t="s"><v>1</v></c><c r="C1" s="1" t="s"><v>2</v></c><c r="D1" s="1" t="s"><v>3</v></c></row><row r="2"><c r="A2" t="s"><v>4</v></c><c r="B2"><v>34</v></c><c r="C2" t="s"><v>5</v></c><c r="D2"><v>50000</v></c></row><row r="3"><c r="A3" t="s"><v>6</v></c><c r="B3"><v>28</v></c><c r="C3" t="s"><v>7</v></c><c r="D3"><v>42000</v></c></row><row r="4"><c r="A4" t="s"><v>8</v></c><c r="C4" t="s"><v>5</v></c><c r="D4"><v>61000.5</v></c></row><row r="5"><c r="A5" t="s"><v>9</v></c><c r="B5"><v>45</v></c><c r="C5" t="s"><v>10</v></c></row><row r="6"><c r="A6" t="s"><v>11</v></c><c r="B6"><v>1e20</v></c><c r="C6" t="s"><v>12</v></c><c r="D6"><v>-0.125</v></c></row></sheetData></worksheet>
+  name           age                 city     salary
+0  Ann  3.400000e+01              Bangkok  50000.000
+1  Bob  2.800000e+01               ภูเก็ต  42000.000
+2  Cat           NaN              Bangkok  61000.500
+3  Dan  4.500000e+01  say "hi", <ok> & go        NaN
+4  Eve  1.000000e+20             padded       -0.125
+-1 number text
+Pay
+เมือง
+Sheet3
+<cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="2" width="12.5" customWidth="1"/></cols>
+                  city  salary_mean
+0             padded         -0.125
+1              Bangkok    55500.250
+2  say "hi", <ok> & go          NaN
+3               ภูเก็ต    42000.000
+Empty DataFrame
+Columns: [name, age, city, salary]
+Index: []
+   col0     col1
+0  name   salary
+1   Ann    50000
+2   Bob    42000
+3   Cat  61000.5
+4   Dan      NaN
+5   Eve   -0.125
+Notes & data
+Two
+           id               label   flag  sum  กข <3
+0      1.0000                 a,b   TRUE  2.0    NaN
+1      0.0025                 NaN  FALSE  NaN  x & y
+2         NaN                 NaN    NaN  NaN    NaN
+3  45306.0000  dates stay numbers    NaN  NaN     -7
+id, label, flag, sum, กข <3 | a,b | FALSE | text
+   only    r  Unnamed: 2
+0     3  NaN         4.0
+1     5  6.0         NaN
+   col0 col1  col2
+0  only    r   NaN
+1     3  NaN   4.0
+2     5    6   NaN
+ 0 other.xlsx: no sheet named Three
+ 0 missing.xlsx: file not found
+ 0 empty.xlsx: not an xlsx file (xl/workbook.xml: specified file not found in archive)
+a sheet name cannot have [ ] : * ? / \ in it: a/b
+two sheets are named same
+Same
+no sheet to save (DF_AddSheet adds one)

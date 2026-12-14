@@ -1,7 +1,7 @@
 [package]
 name = "dataframe"
-version = "0.1.2"
-description = "Tables of named columns (numbers or text), like a pandas DataFrame: CSV files, filters, sorting, groupby, merge, missing values"
+version = "0.2.0"
+description = "Tables of named columns (numbers or text), like a pandas DataFrame: CSV and Excel files, filters, sorting, groupby, merge, missing values, charts as SVG and PNG"
 license = "MIT"
 qbnex = ">=2.3.0"
 abi = 1
