@@ -35,13 +35,15 @@ enum Node {
     Str(String),
     Col(usize),
     Neg(Box<Expr>),
-    Arith(char, Box<Expr>, Box<Expr>),
+    /// A first value, then operators of one level from left to right. A flat list, not a
+    /// tree: evaluating and dropping a tree of thousands of terms overflows the stack.
+    Arith(Box<Expr>, Vec<(char, Expr)>),
     Call1(fn(f64) -> f64, Box<Expr>),
     Call2(fn(f64, f64) -> f64, Box<Expr>, Box<Expr>),
     Cmp(Cmp, Box<Expr>, Box<Expr>),
     In(Box<Expr>, Vec<Expr>),
-    And(Box<Expr>, Box<Expr>),
-    Or(Box<Expr>, Box<Expr>),
+    And(Vec<Expr>),
+    Or(Vec<Expr>),
     Not(Box<Expr>),
     IsNa(Box<Expr>, bool),
 }
@@ -78,17 +80,17 @@ impl Expr {
                 Col::Text(v) => Val::Text(v[r].as_deref()),
             },
             Node::Neg(a) => Val::Num(-a.eval(f, r).num()),
-            Node::Arith(op, a, b) => {
-                let (x, y) = (a.eval(f, r).num(), b.eval(f, r).num());
-                Val::Num(match op {
+            Node::Arith(a, rest) => Val::Num(rest.iter().fold(a.eval(f, r).num(), |x, (op, b)| {
+                let y = b.eval(f, r).num();
+                match op {
                     '+' => x + y,
                     '-' => x - y,
                     '*' => x * y,
                     '/' => x / y,
                     '%' => x - y * (x / y).floor(),
                     _ => x.powf(y),
-                })
-            }
+                }
+            })),
             Node::Call1(g, a) => Val::Num(g(a.eval(f, r).num())),
             Node::Call2(g, a, b) => Val::Num(g(a.eval(f, r).num(), b.eval(f, r).num())),
             Node::Cmp(op, a, b) => Val::Bool(compare(*op, &a.eval(f, r), &b.eval(f, r))),
@@ -96,8 +98,8 @@ impl Expr {
                 let x = a.eval(f, r);
                 Val::Bool(list.iter().any(|e| compare(Cmp::Eq, &x, &e.eval(f, r))))
             }
-            Node::And(a, b) => Val::Bool(a.truth(f, r) && b.truth(f, r)),
-            Node::Or(a, b) => Val::Bool(a.truth(f, r) || b.truth(f, r)),
+            Node::And(list) => Val::Bool(list.iter().all(|e| e.truth(f, r))),
+            Node::Or(list) => Val::Bool(list.iter().any(|e| e.truth(f, r))),
             Node::Not(a) => Val::Bool(!a.truth(f, r)),
             Node::IsNa(a, negate) => {
                 let missing = match a.eval(f, r) {
@@ -388,27 +390,27 @@ impl Parser<'_> {
     }
 
     fn or_expr(&mut self) -> Result<Expr> {
-        let mut a = self.and_expr()?;
+        let mut list = vec![self.and_expr()?];
         while self.keyword("or") {
             let b = self.and_expr()?;
-            if a.ty != Ty::Bool || b.ty != Ty::Bool {
+            if list[0].ty != Ty::Bool || b.ty != Ty::Bool {
                 bail!("expression: 'or' joins two conditions (such as a > 1 or b = 'x')");
             }
-            a = Self::mk(Node::Or(Box::new(a), Box::new(b)), Ty::Bool);
+            list.push(b);
         }
-        Ok(a)
+        Ok(if list.len() == 1 { list.remove_first() } else { Self::mk(Node::Or(list), Ty::Bool) })
     }
 
     fn and_expr(&mut self) -> Result<Expr> {
-        let mut a = self.not_expr()?;
+        let mut list = vec![self.not_expr()?];
         while self.keyword("and") {
             let b = self.not_expr()?;
-            if a.ty != Ty::Bool || b.ty != Ty::Bool {
+            if list[0].ty != Ty::Bool || b.ty != Ty::Bool {
                 bail!("expression: 'and' joins two conditions (such as a > 1 and b = 'x')");
             }
-            a = Self::mk(Node::And(Box::new(a), Box::new(b)), Ty::Bool);
+            list.push(b);
         }
-        Ok(a)
+        Ok(if list.len() == 1 { list.remove_first() } else { Self::mk(Node::And(list), Ty::Bool) })
     }
 
     fn not_expr(&mut self) -> Result<Expr> {
@@ -460,30 +462,36 @@ impl Parser<'_> {
         Ok(a)
     }
 
-    fn arith(&mut self, op: char, a: Expr, b: Expr) -> Result<Expr> {
-        if !numeric(a.ty) || !numeric(b.ty) {
+    /// `a` followed by the operators and values of `rest`.
+    fn arith(a: Expr, rest: Vec<(char, Expr)>) -> Result<Expr> {
+        let Some((first, _)) = rest.first() else { return Ok(a) };
+        if !numeric(a.ty) {
+            bail!("expression: '{first}' works on numbers, not on text");
+        }
+        if let Some((op, _)) = rest.iter().find(|(_, b)| !numeric(b.ty)) {
             bail!("expression: '{op}' works on numbers, not on text");
         }
-        Ok(Self::mk(Node::Arith(op, Box::new(a), Box::new(b)), Ty::Num))
+        Ok(Self::mk(Node::Arith(Box::new(a), rest), Ty::Num))
     }
 
     fn sum(&mut self) -> Result<Expr> {
-        let mut a = self.product()?;
+        let a = self.product()?;
+        let mut rest = Vec::new();
         loop {
             let op = if self.sym("+") {
                 '+'
             } else if self.sym("-") {
                 '-'
             } else {
-                return Ok(a);
+                return Self::arith(a, rest);
             };
-            let b = self.product()?;
-            a = self.arith(op, a, b)?;
+            rest.push((op, self.product()?));
         }
     }
 
     fn product(&mut self) -> Result<Expr> {
-        let mut a = self.unary()?;
+        let a = self.unary()?;
+        let mut rest = Vec::new();
         loop {
             let op = if self.sym("*") {
                 '*'
@@ -492,10 +500,9 @@ impl Parser<'_> {
             } else if self.sym("%") {
                 '%'
             } else {
-                return Ok(a);
+                return Self::arith(a, rest);
             };
-            let b = self.unary()?;
-            a = self.arith(op, a, b)?;
+            rest.push((op, self.unary()?));
         }
     }
 
@@ -513,7 +520,7 @@ impl Parser<'_> {
         let a = self.atom()?;
         if self.sym("^") {
             let b = self.nested(Self::unary)?;
-            return self.arith('^', a, b);
+            return Self::arith(a, vec![('^', b)]);
         }
         Ok(a)
     }

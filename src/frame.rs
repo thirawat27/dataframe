@@ -20,7 +20,7 @@ mod expr;
 mod group;
 mod show;
 
-pub use csv::delimiter;
+pub use csv::{decode, delimiter};
 pub use group::{Agg, AggFn, parse_aggs};
 
 /// One column of a frame.
@@ -54,6 +54,19 @@ impl Col {
         match self {
             Col::Num(v) => v[i].is_nan(),
             Col::Text(v) => v[i].is_none(),
+        }
+    }
+
+    /// A column in which every value is missing fits both kinds: its kind says nothing.
+    fn all_missing(&self) -> bool {
+        (0..self.len()).all(|i| self.is_missing(i))
+    }
+
+    /// A column of missing values as long as this one, of the kind of `other`.
+    fn missing_like(&self, other: &Col) -> Col {
+        match other {
+            Col::Num(_) => Col::Num(vec![f64::NAN; self.len()]),
+            Col::Text(_) => Col::Text(vec![None; self.len()]),
         }
     }
 
@@ -143,11 +156,12 @@ pub fn fmt_num(v: f64) -> String {
     }
 }
 
-/// A number as written in data: `12`, `-3.5`, `1e5`, `.5`; not `inf` or `nan` words.
+/// A number as written in data: `12`, `-3.5`, `1e5`, `.5`, `inf`, `-inf`; not `nan`.
 pub fn parse_number(s: &str) -> Option<f64> {
     let t = s.trim();
     let first = t.chars().next()?;
-    if !(first.is_ascii_digit() || matches!(first, '+' | '-' | '.')) {
+    let inf = t.eq_ignore_ascii_case("inf") || t.eq_ignore_ascii_case("infinity");
+    if !(inf || first.is_ascii_digit() || matches!(first, '+' | '-' | '.')) {
         return None;
     }
     t.parse::<f64>().ok()

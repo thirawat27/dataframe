@@ -432,6 +432,97 @@ max    45.000000  61000.500000";
     assert_eq!(out.join("\n--\n"), want);
 }
 
+#[test]
+fn one_column_with_missing_values_keeps_its_rows() {
+    let f = Frame::read_csv("a,b\n1,x\n,\n3,z\n", ',', true).unwrap();
+    for c in ["a", "b"] {
+        let one = f.select(&list(c)).unwrap();
+        let back = Frame::read_csv(&one.to_csv(','), ',', true).unwrap();
+        same(&back, &one, c);
+        assert_eq!(back.nrows(), 3);
+    }
+}
+
+#[test]
+fn infinity_and_ids_survive_a_round_trip() {
+    let f = Frame::read_csv("a,b\ninf,-inf\n1,2\n", ',', true).unwrap();
+    assert_eq!((f.get_num(0, "a").unwrap(), f.get_num(0, "b").unwrap()), (f64::INFINITY, f64::NEG_INFINITY));
+    assert_eq!(f.to_csv(','), "a,b\ninf,-inf\n1,2\n");
+    // a number column cannot hold the first two; the others it can
+    for (n, kind) in [
+        ("1234567890123456789", "text"),
+        ("-9007199254740993", "text"),
+        ("9007199254740992", "number"),
+        ("9007199254740991", "number"),
+        ("1234567890123456800", "number"),
+        ("000000000000000000012", "number"),
+        ("100000000000000000000000", "number"),
+        ("1e300", "number"),
+    ] {
+        let f = Frame::read_csv(&format!("id,n\n{n},1\n"), ',', true).unwrap();
+        assert_eq!(f.col("id").unwrap().kind(), kind, "{n}");
+        if kind == "text" {
+            assert_eq!(f.get_text(0, "id").unwrap(), n);
+        }
+    }
+}
+
+#[test]
+fn text_cells_of_a_sheet_stay_text() {
+    let src = "tel,who,n,none\n\"007\",\"None\",1,\"NA\"\n\"\",\"b\",\"N/A\",\n8,\"\",12345678901234567890,\n";
+    let f = Frame::read_sheet(src, true).unwrap();
+    let kinds: Vec<&str> = f.columns().iter().map(Col::kind).collect();
+    assert_eq!(kinds, ["text", "text", "number", "text"]);
+    assert_eq!(f.get_text(0, "tel").unwrap(), "007");
+    assert_eq!(f.get_text(2, "tel").unwrap(), "8");
+    assert_eq!(f.get_text(0, "who").unwrap(), "None");
+    assert_eq!(f.get_text(0, "none").unwrap(), "NA");
+    assert!(f.is_na(1, "tel").unwrap() && f.is_na(1, "n").unwrap());
+    // without a header row the first row is data
+    assert_eq!(Frame::read_sheet("\"01\",2\n", false).unwrap().get_text(0, "col0").unwrap(), "01");
+}
+
+#[test]
+fn long_flat_expressions_do_not_overflow_the_stack() {
+    let d = load("data.csv");
+    let n = 100_000;
+    let first = d.get_num(0, "id").unwrap();
+    let ors = format!("id = {first}{}", " or id = -1".repeat(n));
+    assert_eq!(d.filter(&ors).unwrap().nrows(), 1);
+    let ands = format!("id = {first}{}", " and id > -1".repeat(n));
+    assert_eq!(d.filter(&ands).unwrap().nrows(), 1);
+    let sum = d.compute("s", &format!("0{}{}", " + 1".repeat(n), " * 1".repeat(n))).unwrap();
+    assert_eq!(sum.get_num(0, "s").unwrap(), n as f64);
+    // still from left to right
+    let e = d.head(1).compute("s", "100 - 10 - 5 + 2 * 3 / 4 % 5").unwrap();
+    assert_eq!(e.get_num(0, "s").unwrap(), 86.5);
+}
+
+#[test]
+fn a_column_without_values_fits_either_kind() {
+    let a = Frame::read_csv("k,v\nx,1\n", ',', true).unwrap();
+    let b = Frame::read_csv("k,v\n,2\n,3\n", ',', true).unwrap();
+    assert_eq!(b.col("k").unwrap().kind(), "number");
+    let k = list("k");
+    for (f, rows) in [
+        (a.concat(&b).unwrap(), 3),
+        (b.concat(&a).unwrap(), 3),
+        (a.merge(&b, &k, "left").unwrap(), 1),
+        (b.merge(&a, &k, "inner").unwrap(), 0),
+    ] {
+        assert_eq!((f.col("k").unwrap().kind(), f.nrows()), ("text", rows));
+    }
+    let outer = b.merge(&a, &k, "outer").unwrap();
+    assert_eq!((outer.nrows(), outer.get_text(0, "k").unwrap()), (3, "x".to_string()));
+}
+
+#[test]
+fn the_sum_of_no_values_is_a_plain_zero() {
+    let f = Frame::read_csv("k,v\na,\nb,2\n", ',', true).unwrap();
+    let g = f.group_by(&list("k"), &parse_aggs("v:sum").unwrap()).unwrap();
+    assert!(g.get_num(0, "v_sum").unwrap().is_sign_positive());
+}
+
 // ------------------------------------------------------------ the exports
 
 mod exports {
@@ -564,6 +655,28 @@ mod exports {
         let tab = unsafe { qb_df_from_csv_text(b"a\tb\n1\t2\n".as_ptr(), 8, b"tab".as_ptr(), 3, 1) };
         assert_eq!(qb_df_cols(tab), 2);
         assert_eq!(unsafe { qb_df_from_csv_text(b"a,b\n1,2\n".as_ptr(), 8, b"ab".as_ptr(), 2, 1) }, 0);
+    }
+
+    #[test]
+    fn text_that_is_not_utf8_is_an_error() {
+        let parse = |b: &[u8]| unsafe { qb_df_from_csv_text(b.as_ptr(), b.len() as i64, std::ptr::null(), 0, 1) };
+        // Thai in Windows-874, and UTF-16
+        assert_eq!(parse(b"a\n1\n\xa1\xd2\n"), 0);
+        assert!(error().contains("not UTF-8 (line 3)"), "{}", error());
+        assert_eq!(parse(b"\xff\xfea\0\n\0"), 0);
+        assert!(error().contains("UTF-16"), "{}", error());
+        assert!(parse("a\nกา\n".as_bytes()) > 0);
+    }
+
+    #[test]
+    fn column_names_with_edge_spaces() {
+        let src = "a, b\n1,2\n";
+        let df = unsafe { qb_df_from_csv_text(src.as_ptr(), src.len() as i64, std::ptr::null(), 0, 1) };
+        let get = |n: &str| unsafe { qb_df_get_num(df, 0, n.as_ptr(), n.len() as i64) };
+        assert_eq!((get(" b"), get(" a ")), (2.0, 1.0));
+        assert!(get("b").is_nan(), "that is another name");
+        let r = unsafe { qb_df_rename(df, " b".as_ptr(), 2, "b".as_ptr(), 1) };
+        assert_eq!(unsafe { qb_df_get_num(r, 0, "b".as_ptr(), 1) }, 2.0);
     }
 
     #[test]

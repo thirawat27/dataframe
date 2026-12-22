@@ -7,6 +7,8 @@
 ' input alone (like pandas without inplace), except DF_Set and DF_SetText.
 ' Missing values: an empty field, NA, NaN, null, N/A and None in a file; a
 ' number column holds them as NaN, a text column as "".
+' Numbers are DOUBLE: a column with a whole number a DOUBLE cannot hold exactly
+' (an id such as 1234567890123456789) is a text column, so no digit is lost.
 '
 '   df = DF_ReadCSV&("people.csv")
 '   DF_Print df                                    ' shape, columns, first rows
@@ -23,6 +25,8 @@
 ' backticks). Expressions: comparisons = <> != < <= > >=, and, or, not,
 ' parentheses, isna(col), notna(col), col in ('a', 'b'), arithmetic + - * / % ^
 ' and abs sqrt log exp round floor ceil min max. Texts go between quotes.
+' round takes halves away from zero (2.5 -> 3, -2.5 -> -3); min and max leave a
+' missing value out (max(5, missing) is 5), other arithmetic with one is missing.
 ' Errors stop the program with the reason, like an exception in Python
 ' (DF_Strict 0 makes failed calls return 0 and set LastError instead).
 '
@@ -47,6 +51,7 @@ DECLARE DYNAMIC LIBRARY "qb_dataframe"
     FUNCTION qb_df_error_copy&& (BYVAL dst AS _OFFSET, BYVAL cap AS _INTEGER64)
     FUNCTION qb_df_read_csv& (BYVAL p AS _OFFSET, BYVAL l AS _INTEGER64, BYVAL dp AS _OFFSET, BYVAL dl AS _INTEGER64, BYVAL header AS LONG)
     FUNCTION qb_df_from_csv_text& (BYVAL p AS _OFFSET, BYVAL l AS _INTEGER64, BYVAL dp AS _OFFSET, BYVAL dl AS _INTEGER64, BYVAL header AS LONG)
+    FUNCTION qb_df_from_sheet_text& (BYVAL p AS _OFFSET, BYVAL l AS _INTEGER64, BYVAL header AS LONG)
     FUNCTION qb_df_save_csv& (BYVAL df AS LONG, BYVAL p AS _OFFSET, BYVAL l AS _INTEGER64, BYVAL dp AS _OFFSET, BYVAL dl AS _INTEGER64)
     FUNCTION qb_df_csv_text&& (BYVAL df AS LONG, BYVAL dp AS _OFFSET, BYVAL dl AS _INTEGER64)
     FUNCTION qb_df_str&& (BYVAL df AS LONG, BYVAL maxRows AS LONG)
@@ -208,7 +213,7 @@ END SUB
 ' Reads a CSV file: the first row holds the column names (header = 0 if it does
 ' not), columns of numbers become number columns, the rest text. The delimiter
 ' is a comma unless given: ";" or "tab". Quoted fields may hold commas, quotes
-' ("" is one quote) and line breaks.
+' ("" is one quote) and line breaks. The file must be UTF-8 (else an error).
 FUNCTION DF_ReadCSV& (fileName AS STRING, OPTIONAL delimiter AS STRING = "", OPTIONAL header AS LONG = -1)
     DIM hd AS LONG
     IF header THEN hd = 1
@@ -443,7 +448,8 @@ END FUNCTION
 FUNCTION DF_LabelEncode& (df AS LONG, colName AS STRING)
     DIM h AS LONG
     h = DFx_H&(qb_df_label_encode&(df, _OFFSET(colName), LEN(colName)))
-    DFx_Classes = DFx_Text$(qb_df_result_len&&)
+    DFx_Classes = ""
+    IF h THEN DFx_Classes = DFx_Text$(qb_df_result_len&&)
     DF_LabelEncode& = h
 END FUNCTION
 
@@ -534,17 +540,14 @@ FUNCTION DFx_IsNaN& (v AS DOUBLE)
     IF v <> v THEN DFx_IsNaN& = -1
 END FUNCTION
 
-' A number written by a frame or a sheet; "" and NaN are missing.
+' A number written by a frame; "" and NaN are missing, and so is infinity,
+' which has no place on a chart.
 FUNCTION DFx_Val# (s AS STRING)
     DIM t AS STRING
     t = LCASE$(LTRIM$(RTRIM$(s)))
     SELECT CASE t
-        CASE "", "nan", "-nan", "na"
+        CASE "", "nan", "-nan", "na", "inf", "+inf", "-inf"
             DFx_Val# = DFx_NaN#
-        CASE "inf", "+inf"
-            DFx_Val# = 1.7976931348623157D+308
-        CASE "-inf"
-            DFx_Val# = -1.7976931348623157D+308
         CASE ELSE
             DFx_Val# = VAL(t)
     END SELECT
@@ -695,13 +698,62 @@ END FUNCTION
 
 ' Writes bytes to a file, replacing what was there.
 SUB DFx_WriteFile (fileName AS STRING, bytes AS STRING)
-    DIM f AS LONG, s AS STRING
-    IF _FILEEXISTS(fileName) THEN KILL fileName
+    DIM f AS LONG, s AS STRING, tmp AS STRING, e AS LONG
+    tmp = DFx_TempName$(fileName)
     f = FREEFILE
-    OPEN fileName FOR BINARY AS #f
     s = bytes
-    PUT #f, , s
-    CLOSE #f
+    TRY
+        OPEN tmp FOR BINARY AS #f
+        PUT #f, , s
+        CLOSE #f
+    CATCH e
+        CLOSE #f
+    END TRY
+    IF e THEN
+        DFx_Remove tmp
+        DFx_Fail "cannot write " + fileName
+    ELSE
+        DFx_Replace tmp, fileName
+    END IF
+END SUB
+
+' A free name beside fileName: a file is written there first, so the old one
+' stays whole until the new one is complete.
+FUNCTION DFx_TempName$ (fileName AS STRING)
+    DIM k AS LONG
+    DO
+        k = k + 1
+    LOOP WHILE _FILEEXISTS(fileName + ".tmp" + DFx_I$(k))
+    DFx_TempName$ = fileName + ".tmp" + DFx_I$(k)
+END FUNCTION
+
+' Puts the finished file tmp in the place of fileName.
+SUB DFx_Replace (tmp AS STRING, fileName AS STRING)
+    DIM e AS LONG, gone AS LONG
+    TRY
+        IF _FILEEXISTS(fileName) THEN KILL fileName: gone = -1
+        NAME tmp AS fileName
+    CATCH e
+    END TRY
+    IF e THEN
+        IF gone THEN
+            ' the old file is gone already: this is the only copy
+            DFx_Fail "cannot write " + fileName + ": the data is in " + tmp
+            EXIT SUB
+        END IF
+        DFx_Remove tmp
+        DFx_Fail "cannot write " + fileName + " (is it open in another program?)"
+    ELSE
+        Core_SetError ""
+    END IF
+END SUB
+
+SUB DFx_Remove (fileName AS STRING)
+    DIM e AS LONG
+    TRY
+        IF _FILEEXISTS(fileName) THEN KILL fileName
+    CATCH e
+    END TRY
 END SUB
 
 ' Splits CSV text (as DF_ToCSV$ writes it) into DFx_Cell: row r, field j is
@@ -715,6 +767,9 @@ FUNCTION DFx_SplitCSV& (text AS STRING)
     p = 1
     n = 0
     cols = 0
+    ' the next comma and line end: searched for again only when passed
+    comma = 0
+    lf = 0
     DO WHILE p <= LEN(text)
         IF MID$(text, p, 1) = quote THEN
             fld = ""
@@ -732,10 +787,15 @@ FUNCTION DFx_SplitCSV& (text AS STRING)
             LOOP
             p = e + 1
         ELSE
-            comma = INSTR(p, text, ",")
-            lf = INSTR(p, text, CHR$(10))
-            IF lf = 0 THEN lf = LEN(text) + 1
-            IF comma = 0 OR comma > lf THEN e = lf ELSE e = comma
+            IF comma < p THEN
+                comma = INSTR(p, text, ",")
+                IF comma = 0 THEN comma = LEN(text) + 1
+            END IF
+            IF lf < p THEN
+                lf = INSTR(p, text, CHR$(10))
+                IF lf = 0 THEN lf = LEN(text) + 1
+            END IF
+            IF comma > lf THEN e = lf ELSE e = comma
             fld = MID$(text, p, e - p)
             IF RIGHT$(fld, 1) = CHR$(13) THEN fld = LEFT$(fld, LEN(fld) - 1)
             p = e
@@ -770,7 +830,7 @@ SUB DF_AddSheet (df AS LONG, sheetName AS STRING, OPTIONAL widths AS STRING = ""
     DIM ref AS STRING, t AS STRING, rest AS STRING
     nm = sheetName
     IF nm = "" THEN nm = "Sheet" + DFx_I$(DFx_BookCount + 1)
-    IF LEN(nm) > 31 THEN DFx_Fail "a sheet name has at most 31 characters: " + nm: EXIT SUB
+    IF Utf8_Len&(nm) > 31 THEN DFx_Fail "a sheet name has at most 31 characters: " + nm: EXIT SUB
     FOR i = 1 TO LEN(nm)
         IF INSTR("[]:*?/\", MID$(nm, i, 1)) THEN DFx_Fail "a sheet name cannot have [ ] : * ? / \ in it: " + nm: EXIT SUB
     NEXT
@@ -851,18 +911,23 @@ SUB DF_AddSheet (df AS LONG, sheetName AS STRING, OPTIONAL widths AS STRING = ""
 END SUB
 
 ' Writes the sheets added with DF_AddSheet as one .xlsx file, in the order they
-' were added, and starts a new workbook.
+' were added, and starts a new workbook (also when the file cannot be written).
 SUB DF_SaveSheets (fileName AS STRING)
     DIM z AS LONG, i AS LONG, q AS STRING, head AS STRING, s AS STRING, used AS LONG, k AS STRING
-    DIM ns AS STRING, rel AS STRING
+    DIM ns AS STRING, rel AS STRING, tmp AS STRING
     IF DFx_BookCount = 0 THEN DFx_Fail "no sheet to save (DF_AddSheet adds one)": EXIT SUB
     q = CHR$(34)
     head = "<?xml version=" + q + "1.0" + q + " encoding=" + q + "UTF-8" + q + " standalone=" + q + "yes" + q + "?>" + CHR$(10)
     ns = "http://schemas.openxmlformats.org/"
     rel = ns + "officeDocument/2006/relationships"
-    IF _FILEEXISTS(fileName) THEN KILL fileName
-    z = Zip_Create&(fileName)
-    IF z = 0 THEN DFx_Fail fileName + ": " + LastError: EXIT SUB
+    tmp = DFx_TempName$(fileName)
+    z = Zip_Create&(tmp)
+    IF z = 0 THEN
+        k = LastError
+        DFx_ClearBook
+        DFx_Fail fileName + ": " + k
+        EXIT SUB
+    END IF
     ' [Content_Types].xml
     s = head + "<Types xmlns=" + q + ns + "package/2006/content-types" + q + ">"
     s = s + "<Default Extension=" + q + "rels" + q + " ContentType=" + q + "application/vnd.openxmlformats-package.relationships+xml" + q + "/>"
@@ -925,25 +990,85 @@ SUB DF_SaveSheets (fileName AS STRING)
     NEXT
     Zip_Close z
     k = LastError
+    DFx_ClearBook
+    IF k <> "" THEN
+        DFx_Remove tmp
+        DFx_Fail fileName + ": " + k
+    ELSE
+        DFx_Replace tmp, fileName
+    END IF
+END SUB
+
+SUB DFx_ClearBook ()
     DFx_BookCount = 0
     REDIM DFx_BookName(1 TO 1) AS STRING
     REDIM DFx_BookXml(1 TO 1) AS STRING
     Dict_Clear DFx_Strings
     DFx_StringRefs = 0
-    IF k <> "" THEN DFx_Fail fileName + ": " + k
 END SUB
 
-' Writes the frame as an .xlsx file with one sheet (see DF_AddSheet).
+' Writes the frame as an .xlsx file with one sheet (see DF_AddSheet). Sheets
+' waiting for DF_SaveSheets keep waiting.
 SUB DF_SaveXLSX (df AS LONG, fileName AS STRING, OPTIONAL sheetName AS STRING = "Sheet1", OPTIONAL widths AS STRING = "")
-    DIM n AS LONG
+    DIM n AS LONG, i AS LONG, refs AS LONG, was AS LONG, k AS STRING
+    DIM strs AS Dict, fresh AS Dict
+    ' put the waiting sheets and their strings aside
     n = DFx_BookCount
+    DIM nms(0 TO n) AS STRING, xmls(0 TO n) AS STRING
+    FOR i = 1 TO n
+        nms(i) = DFx_BookName(i): xmls(i) = DFx_BookXml(i)
+    NEXT
+    strs = DFx_Strings
+    refs = DFx_StringRefs
+    DFx_Strings = fresh
+    DFx_BookCount = 0
+    DFx_StringRefs = 0
+    ' an error must not stop the program before they are back
+    was = DFx_Lenient
+    DFx_Lenient = 1
     DF_AddSheet df, sheetName, widths
-    IF DFx_BookCount > n THEN DF_SaveSheets fileName
+    IF DFx_BookCount > 0 THEN DF_SaveSheets fileName
+    k = LastError
+    DFx_Lenient = was
+    Dict_Free DFx_Strings
+    DFx_Strings = strs
+    DFx_StringRefs = refs
+    DFx_BookCount = n
+    REDIM DFx_BookName(1 TO n + 1) AS STRING
+    REDIM DFx_BookXml(1 TO n + 1) AS STRING
+    FOR i = 1 TO n
+        DFx_BookName(i) = nms(i): DFx_BookXml(i) = xmls(i)
+    NEXT
+    IF k <> "" THEN DFx_Fail k
 END SUB
 
-' A member of an xlsx file; "" (and LastError) when it is not there.
-FUNCTION DFx_ZipPart$ (fileName AS STRING, member AS STRING)
-    DFx_ZipPart$ = Zip_Read$(fileName, member)
+' XML with the prefix of its root element taken off all tags: <x:sst> as
+' <sst>. Some programs (those of the Open XML SDK) write every tag with one.
+FUNCTION DFx_NoPrefix$ (xml AS STRING, root AS STRING)
+    DIM p AS LONG, q AS LONG, pre AS STRING, start AS LONG, n AS LONG, buf AS STRING, used AS LONG
+    DFx_NoPrefix$ = xml
+    p = INSTR(xml, ":" + root)
+    q = p - 1
+    DO WHILE q > 0
+        IF INSTR("<> /=" + CHR$(34) + "'", MID$(xml, q, 1)) THEN EXIT DO
+        q = q - 1
+    LOOP
+    IF q < 1 THEN EXIT FUNCTION
+    IF MID$(xml, q, 1) <> "<" THEN EXIT FUNCTION
+    pre = MID$(xml, q + 1, p - q)
+    n = LEN(pre)
+    start = 1
+    p = INSTR(xml, "<")
+    DO WHILE p
+        IF MID$(xml, p + 1, 1) = "/" THEN p = p + 1
+        IF MID$(xml, p + 1, n) = pre THEN
+            DFx_Put buf, used, MID$(xml, start, p - start + 1)
+            start = p + n + 1
+        END IF
+        p = INSTR(p + 1, xml, "<")
+    LOOP
+    DFx_Put buf, used, MID$(xml, start)
+    DFx_NoPrefix$ = LEFT$(buf, used)
 END FUNCTION
 
 ' Reads the workbook of an xlsx file into DFx_Sheet (names) and DFx_SheetPath
@@ -952,9 +1077,9 @@ FUNCTION DFx_Workbook& (fileName AS STRING)
     DIM wb AS STRING, rels AS STRING, p AS LONG, gt AS LONG, tag AS STRING, n AS LONG
     DIM rid AS STRING, target AS STRING, i AS LONG, q AS LONG, k AS LONG, ch AS STRING
     IF NOT _FILEEXISTS(fileName) THEN DFx_Fail fileName + ": file not found": EXIT FUNCTION
-    wb = DFx_ZipPart$(fileName, "xl/workbook.xml")
+    wb = Zip_Read$(fileName, "xl/workbook.xml")
     IF LastError <> "" OR wb = "" THEN DFx_Fail fileName + ": not an xlsx file (" + LastError + ")": EXIT FUNCTION
-    rels = DFx_ZipPart$(fileName, "xl/_rels/workbook.xml.rels")
+    rels = Zip_Read$(fileName, "xl/_rels/workbook.xml.rels")
     REDIM DFx_Sheet(1 TO 1) AS STRING
     REDIM DFx_SheetPath(1 TO 1) AS STRING
     p = 1
@@ -1022,7 +1147,8 @@ END FUNCTION
 
 ' Reads a sheet of an xlsx file (the first one, or the one named sheetName$): the
 ' first row holds the column names (header = 0 if it does not). Numbers become
-' number columns as in DF_ReadCSV&; text cells (shared or inline strings) text;
+' number columns as in DF_ReadCSV&; text cells (shared or inline strings) stay
+' text, also "007" and "None" (only beside numbers is N/A or the like missing);
 ' TRUE and FALSE cells the texts TRUE and FALSE; empty and error cells are
 ' missing. Dates stay numbers (days since 1900, as Excel keeps them).
 FUNCTION DF_ReadXLSX& (fileName AS STRING, OPTIONAL sheetName AS STRING = "", OPTIONAL header AS LONG = -1)
@@ -1031,6 +1157,7 @@ FUNCTION DF_ReadXLSX& (fileName AS STRING, OPTIONAL sheetName AS STRING = "", OP
     DIM curRow AS LONG, curCol AS LONG, ref AS STRING, t AS STRING, v AS STRING, kind AS LONG
     DIM cells AS LONG, cap AS LONG, minR AS LONG, maxR AS LONG, minC AS LONG, maxC AS LONG
     DIM nr AS LONG, nc AS LONG, csv AS STRING, used AS LONG, j AS LONG, k AS LONG, stopAt AS LONG
+    DIM area AS DOUBLE, hd AS LONG
     n = DFx_Workbook&(fileName)
     IF n = 0 THEN
         IF LastError = "" THEN DFx_Fail fileName + ": the workbook has no sheet"
@@ -1044,13 +1171,14 @@ FUNCTION DF_ReadXLSX& (fileName AS STRING, OPTIONAL sheetName AS STRING = "", OP
         NEXT
         IF pick = 0 THEN DFx_Fail fileName + ": no sheet named " + sheetName: EXIT FUNCTION
     END IF
-    xml = DFx_ZipPart$(fileName, DFx_SheetPath(pick))
+    xml = Zip_Read$(fileName, DFx_SheetPath(pick))
     IF LastError <> "" THEN DFx_Fail fileName + ": " + LastError: EXIT FUNCTION
+    xml = DFx_NoPrefix$(xml, "worksheet")
     ' shared strings
     ns = 0
     REDIM DFx_Sst(0 TO 0) AS STRING
     IF DFx_SstPath <> "" THEN
-        sst = DFx_ZipPart$(fileName, DFx_SstPath)
+        sst = DFx_NoPrefix$(Zip_Read$(fileName, DFx_SstPath), "sst")
         Core_SetError ""
         p = 1
         DO
@@ -1122,7 +1250,7 @@ FUNCTION DF_ReadXLSX& (fileName AS STRING, OPTIONAL sheetName AS STRING = "", OP
             inner = ""
             IF RIGHT$(tag, 2) <> "/>" THEN
                 q = INSTR(gt, xml, "</c>")
-                IF q = 0 THEN q = INSTR(gt, xml, ":c>") - 2
+                IF q = 0 THEN EXIT DO
                 inner = MID$(xml, gt + 1, q - gt - 1)
                 gt = q + 3
             END IF
@@ -1173,6 +1301,11 @@ FUNCTION DF_ReadXLSX& (fileName AS STRING, OPTIONAL sheetName AS STRING = "", OP
     IF cells = 0 THEN DFx_Fail fileName + ": the sheet " + DFx_Sheet(pick) + " is empty": EXIT FUNCTION
     nr = maxR - minR + 1
     nc = maxC - minC + 1
+    area = CDBL(nr) * nc
+    IF area > 20000000 AND area > 10# * cells THEN
+        DFx_Fail fileName + ": the cells of the sheet " + DFx_Sheet(pick) + " are too far apart (" + DFx_I$(nr) + " rows, " + DFx_I$(nc) + " columns)"
+        EXIT FUNCTION
+    END IF
     DIM grid(0 TO nr * nc - 1) AS STRING
     FOR i = 0 TO cells - 1
         v = DFx_Cell(i)
@@ -1196,7 +1329,9 @@ FUNCTION DF_ReadXLSX& (fileName AS STRING, OPTIONAL sheetName AS STRING = "", OP
         NEXT
         DFx_Put csv, used, CHR$(10)
     NEXT
-    DF_ReadXLSX& = DF_ParseCSV&(LEFT$(csv, used), "", header)
+    csv = LEFT$(csv, used)
+    IF header THEN hd = 1
+    DF_ReadXLSX& = DFx_H&(qb_df_from_sheet_text&(_OFFSET(csv), LEN(csv), hd))
 END FUNCTION
 
 ' ---------------------------------------------------------------- charts
@@ -1286,9 +1421,22 @@ SUB DF_ChartLegend (c AS LONG, show AS LONG)
 END SUB
 
 ' The colors of the series (pie: of the slices), in order: "#4e79a7, #f28e2b, red".
-' Missing ones come from the default palette.
+' Missing ones come from the default palette. A color is #rgb, #rrggbb or a
+' basic name (black white red green blue yellow orange purple gray brown pink
+' cyan magenta navy teal).
 SUB DF_ChartColors (c AS LONG, colors AS STRING)
+    DIM p AS LONG, k AS LONG, one AS STRING
     IF DFx_ChOk&(c) = 0 THEN EXIT SUB
+    p = 1
+    DO WHILE p <= LEN(colors)
+        k = INSTR(p, colors, ",")
+        IF k = 0 THEN k = LEN(colors) + 1
+        one = LTRIM$(RTRIM$(MID$(colors, p, k - p)))
+        IF one <> "" THEN
+            IF DFx_Hex$(one) = "" THEN DFx_Fail "unknown color " + one + " (#rgb, #rrggbb or a basic name such as red)": EXIT SUB
+        END IF
+        p = k + 1
+    LOOP
     DFx_ChColors(c) = colors
 END SUB
 
@@ -1360,6 +1508,7 @@ SUB DF_ChartFrame (c AS LONG, df AS LONG, xCol AS STRING, yCols AS STRING)
         rows = DFx_SplitCSV&(DF_ToCSV$(t)) - 1
         numX = (DF_Type$(t, DFx_Cell(0)) = "number") AND (k = "line" OR k = "scatter")
         DF_Free t
+        IF k = "scatter" AND numX = 0 THEN DFx_Fail "a scatter chart needs a number column for x": EXIT SUB
         IF numX THEN
             FOR r = 1 TO rows
                 DFx_Put xs, ux, MKD$(DFx_Val#(DFx_Cell(r * DFx_CellCols)))
@@ -1507,24 +1656,33 @@ SUB DFx_Nice (lo AS DOUBLE, hi AS DOUBLE, gmin AS DOUBLE, gmax AS DOUBLE, stp AS
     gmax = -INT(-b / stp + 1E-09) * stp
 END SUB
 
-' Decimals that write every multiple of step exactly.
+' Decimals that write every multiple of step exactly (above 10, DFx_Tick$ writes
+' an exponent instead).
 FUNCTION DFx_Decimals& (stp AS DOUBLE)
     DIM d AS LONG, v AS DOUBLE
     FOR d = 0 TO 10
         v = stp * 10# ^ d
         IF ABS(v - INT(v + 0.5)) < 1E-06 * v THEN EXIT FOR
     NEXT
+    IF d > 10 THEN d = -INT(LOG(stp) / LOG(10#) + 1E-09)
     DFx_Decimals& = d
 END FUNCTION
 
-' A tick label: v with this many decimals ("0.25", "1500", "-2").
+' A tick label: v with this many decimals ("0.25", "1500", "-2"), or "1.5e-12".
 FUNCTION DFx_Tick$ (v AS DOUBLE, decimals AS LONG)
-    DIM a AS DOUBLE, n AS _INTEGER64, s AS STRING
+    DIM a AS DOUBLE, n AS _INTEGER64, s AS STRING, ex AS LONG
     a = ABS(v)
     IF a >= 1E+15 THEN DFx_Tick$ = LTRIM$(STR$(v)): EXIT FUNCTION
     n = INT(a * 10# ^ decimals + 0.5)
     s = LTRIM$(STR$(n))
-    IF decimals > 0 THEN
+    IF decimals > 10 THEN
+        ex = LEN(s) - 1 - decimals
+        DO WHILE LEN(s) > 1 AND RIGHT$(s, 1) = "0"
+            s = LEFT$(s, LEN(s) - 1)
+        LOOP
+        IF LEN(s) > 1 THEN s = LEFT$(s, 1) + "." + MID$(s, 2)
+        IF n <> 0 THEN s = s + "e" + DFx_I$(ex)
+    ELSEIF decimals > 0 THEN
         IF LEN(s) <= decimals THEN s = STRING$(decimals + 1 - LEN(s), "0") + s
         s = LEFT$(s, LEN(s) - decimals) + "." + RIGHT$(s, decimals)
     END IF
@@ -1569,9 +1727,9 @@ FUNCTION DFx_Color$ (c AS LONG, i AS LONG)
     END SELECT
 END FUNCTION
 
-' A color as #rrggbb: #rgb, #rrggbb or a basic name.
+' A color as #rrggbb: #rgb, #rrggbb or a basic name; "" when it is none of them.
 FUNCTION DFx_Hex$ (colorText AS STRING)
-    DIM s AS STRING
+    DIM s AS STRING, i AS LONG
     s = LCASE$(colorText)
     SELECT CASE s
         CASE "black": s = "#000000"
@@ -1592,7 +1750,10 @@ FUNCTION DFx_Hex$ (colorText AS STRING)
     END SELECT
     IF LEFT$(s, 1) <> "#" THEN s = "#" + s
     IF LEN(s) = 4 THEN s = "#" + MID$(s, 2, 1) + MID$(s, 2, 1) + MID$(s, 3, 1) + MID$(s, 3, 1) + MID$(s, 4, 1) + MID$(s, 4, 1)
-    IF LEN(s) <> 7 THEN s = "#000000"
+    IF LEN(s) <> 7 THEN EXIT FUNCTION
+    FOR i = 2 TO 7
+        IF INSTR("0123456789abcdef", MID$(s, i, 1)) = 0 THEN EXIT FUNCTION
+    NEXT
     DFx_Hex$ = s
 END FUNCTION
 
@@ -1605,24 +1766,22 @@ FUNCTION DFx_TextW# (text AS STRING, size AS DOUBLE)
     END IF
 END FUNCTION
 
-' Line k (from 0) of text with CHR$(10) between lines.
-FUNCTION DFx_Line$ (text AS STRING, k AS LONG)
-    DIM p AS LONG, q AS LONG, i AS LONG
+' The names of categories 0 to n - 1: the lines of cats, or the numbers when
+' there are none.
+SUB DFx_CatNames (cats AS STRING, n AS LONG, names() AS STRING)
+    DIM p AS LONG, q AS LONG, k AS LONG
     p = 1
-    FOR i = 1 TO k
-        q = INSTR(p, text, CHR$(10))
-        IF q = 0 THEN EXIT FUNCTION
-        p = q + 1
+    FOR k = 0 TO n - 1
+        IF cats = "" THEN
+            names(k) = DFx_I$(k)
+        ELSEIF p <= LEN(cats) THEN
+            q = INSTR(p, cats, CHR$(10))
+            IF q = 0 THEN q = LEN(cats) + 1
+            names(k) = MID$(cats, p, q - p)
+            p = q + 1
+        END IF
     NEXT
-    q = INSTR(p, text, CHR$(10))
-    IF q = 0 THEN q = LEN(text) + 1
-    DFx_Line$ = MID$(text, p, q - p)
-END FUNCTION
-
-' The name of category k: line k of the categories, else k itself.
-FUNCTION DFx_Cat$ (cats AS STRING, k AS LONG)
-    IF cats = "" THEN DFx_Cat$ = DFx_I$(k) ELSE DFx_Cat$ = DFx_Line$(cats, k)
-END FUNCTION
+END SUB
 
 FUNCTION DFx_Lines& (text AS STRING)
     DIM n AS LONG, p AS LONG
@@ -1636,10 +1795,14 @@ FUNCTION DFx_Lines& (text AS STRING)
     DFx_Lines& = n
 END FUNCTION
 
-' Value k (from 0) of a series blob; NaN past its end.
+' Value k (from 0) of a series blob; NaN past its end. Infinity and numbers
+' beyond 1E+300 are left out like missing ones: an axis cannot span them.
 FUNCTION DFx_At# (blob AS STRING, k AS LONG)
+    DIM v AS DOUBLE
     IF k < 0 OR k * 8 + 8 > LEN(blob) THEN DFx_At# = DFx_NaN#: EXIT FUNCTION
-    DFx_At# = CVD(MID$(blob, k * 8 + 1, 8))
+    v = CVD(MID$(blob, k * 8 + 1, 8))
+    IF ABS(v) > 1D+300 THEN v = DFx_NaN#
+    DFx_At# = v
 END FUNCTION
 
 ' Draws chart c: mode 1 writes SVG into DFx_Out, mode 2 paints the image DFx_Img.
@@ -1662,7 +1825,7 @@ SUB DFx_Render (c AS LONG, mode AS LONG)
     FOR s = 1 TO DFx_SeCount
         IF DFx_SeChart(s) = c THEN ns = ns + 1
     NEXT
-    DIM se(0 TO ns) AS LONG
+    DIM se(0 TO ns) AS LONG, hasX(0 TO ns) AS LONG
     ns = 0
     FOR s = 1 TO DFx_SeCount
         IF DFx_SeChart(s) = c THEN se(ns) = s: ns = ns + 1
@@ -1670,10 +1833,14 @@ SUB DFx_Render (c AS LONG, mode AS LONG)
     ncat = DFx_Lines&(cats)
     FOR s = 0 TO ns - 1
         IF LEN(DFx_SeY(se(s))) \ 8 > ncat AND k <> "hist" THEN ncat = LEN(DFx_SeY(se(s))) \ 8
-        IF DFx_SeX(se(s)) <> "" THEN numX = -1
+        ' asked once: comparing the text of a long series for every point is slow
+        hasX(s) = (DFx_SeX(se(s)) <> "")
+        IF hasX(s) THEN numX = -1
     NEXT
     IF k = "scatter" OR k = "hist" THEN numX = -1
     IF k = "bar" OR k = "stacked" OR k = "pie" THEN numX = 0
+    DIM catName(0 TO ncat) AS STRING
+    DFx_CatNames cats, ncat, catName()
 
     DFx_Mode = mode
     DFx_Begin w, h
@@ -1685,7 +1852,7 @@ SUB DFx_Render (c AS LONG, mode AS LONG)
     IF nLeg = 0 THEN showLeg = 0
     IF showLeg THEN
         FOR i = 0 TO nLeg - 1
-            IF k = "pie" THEN lab = DFx_Cat$(cats, i) ELSE lab = DFx_SeName(se(i))
+            IF k = "pie" THEN lab = catName(i) ELSE lab = DFx_SeName(se(i))
             IF DFx_TextW#(lab, 12) > legW THEN legW = DFx_TextW#(lab, 12)
         NEXT
         legW = legW + 36
@@ -1756,7 +1923,11 @@ SUB DFx_Render (c AS LONG, mode AS LONG)
                 NEXT
             NEXT
             IF anyX = 0 THEN xlo = 0: xhi = 1
-            IF xhi = xlo THEN xlo = xlo - 0.5: xhi = xhi + 0.5
+            IF xhi = xlo THEN
+                x = 0.5
+                IF ABS(xlo) > 1E+09 THEN x = ABS(xlo) * 0.1
+                xlo = xlo - x: xhi = xhi + x
+            END IF
             bwid = (xhi - xlo) / nb
             REDIM counts(0 TO ns, 0 TO nb) AS LONG
             FOR s = 0 TO ns - 1
@@ -1798,7 +1969,7 @@ SUB DFx_Render (c AS LONG, mode AS LONG)
                         IF v > yhi THEN yhi = v
                     END IF
                     IF numX THEN
-                        IF DFx_SeX(se(s)) <> "" THEN x = DFx_At#(DFx_SeX(se(s)), i) ELSE x = i
+                        IF hasX(s) THEN x = DFx_At#(DFx_SeX(se(s)), i) ELSE x = i
                         IF NOT DFx_IsNaN&(x) AND NOT DFx_IsNaN&(v) THEN
                             IF anyX = 0 THEN xlo = x: xhi = x: anyX = -1
                             IF x < xlo THEN xlo = x
@@ -1859,14 +2030,14 @@ SUB DFx_Render (c AS LONG, mode AS LONG)
             slot = (rgt - lft) / ncat
             maxLab = 0
             FOR i = 0 TO ncat - 1
-                IF DFx_TextW#(DFx_Cat$(cats, i), 11) > maxLab THEN maxLab = DFx_TextW#(DFx_Cat$(cats, i), 11)
+                IF DFx_TextW#(catName(i), 11) > maxLab THEN maxLab = DFx_TextW#(catName(i), 11)
             NEXT
             every = -INT(-(maxLab + 8) / slot)
             IF every < 1 THEN every = 1
             FOR i = 0 TO ncat - 1 STEP every
                 x = lft + slot * (i + 0.5)
                 DFx_Line x, bottom, x, bottom + 5, "#333333", 1
-                DFx_Text x, bottom + 18, DFx_Cat$(cats, i), 11, 1, "#555555", 0, 0
+                DFx_Text x, bottom + 18, catName(i), 11, 1, "#555555", 0, 0
             NEXT
         END IF
 
@@ -1928,7 +2099,7 @@ SUB DFx_Render (c AS LONG, mode AS LONG)
                     started = 0
                     FOR i = 0 TO n - 1
                         v = DFx_At#(DFx_SeY(se(s)), i)
-                        x = DFx_PX#(se(s), i, numX, x0, x1, lft, rgt, ncat)
+                        x = DFx_PX#(se(s), hasX(s), i, numX, x0, x1, lft, rgt, ncat)
                         IF DFx_IsNaN&(v) OR DFx_IsNaN&(x) THEN
                             IF started THEN DFx_PolyEnd
                             started = 0
@@ -1942,7 +2113,7 @@ SUB DFx_Render (c AS LONG, mode AS LONG)
                 IF k = "scatter" OR n <= 40 THEN
                     FOR i = 0 TO n - 1
                         v = DFx_At#(DFx_SeY(se(s)), i)
-                        x = DFx_PX#(se(s), i, numX, x0, x1, lft, rgt, ncat)
+                        x = DFx_PX#(se(s), hasX(s), i, numX, x0, x1, lft, rgt, ncat)
                         IF NOT DFx_IsNaN&(v) AND NOT DFx_IsNaN&(x) THEN
                             IF k = "scatter" THEN
                                 DFx_Circle x, DFx_Y#(v, y0, y1, top, bottom), 3.5, col, 0.8
@@ -1970,7 +2141,7 @@ SUB DFx_Render (c AS LONG, mode AS LONG)
     IF showLeg THEN
         ox = w - 8 - legW
         FOR i = 0 TO nLeg - 1
-            IF k = "pie" THEN lab = DFx_Cat$(cats, i) ELSE lab = DFx_SeName(se(i))
+            IF k = "pie" THEN lab = catName(i) ELSE lab = DFx_SeName(se(i))
             y = top + i * 20
             DFx_Rect ox + 4, y + 1, 12, 12, DFx_Color$(c, i), 1
             DFx_Text ox + 22, y + 12, lab, 12, 0, "#333333", 0, 0
@@ -1984,11 +2155,11 @@ FUNCTION DFx_Y# (v AS DOUBLE, y0 AS DOUBLE, y1 AS DOUBLE, top AS DOUBLE, bottom 
     DFx_Y# = bottom - (v - y0) / (y1 - y0) * (bottom - top)
 END FUNCTION
 
-' x on the picture of point i of series s.
-FUNCTION DFx_PX# (s AS LONG, i AS LONG, numX AS LONG, x0 AS DOUBLE, x1 AS DOUBLE, lft AS DOUBLE, rgt AS DOUBLE, ncat AS LONG)
+' x on the picture of point i of series s (hasX: it has x values of its own).
+FUNCTION DFx_PX# (s AS LONG, hasX AS LONG, i AS LONG, numX AS LONG, x0 AS DOUBLE, x1 AS DOUBLE, lft AS DOUBLE, rgt AS DOUBLE, ncat AS LONG)
     DIM x AS DOUBLE
     IF numX THEN
-        IF DFx_SeX(s) <> "" THEN x = DFx_At#(DFx_SeX(s), i) ELSE x = i
+        IF hasX THEN x = DFx_At#(DFx_SeX(s), i) ELSE x = i
         DFx_PX# = lft + (x - x0) / (x1 - x0) * (rgt - lft)
     ELSE
         DFx_PX# = lft + (rgt - lft) / ncat * (i + 0.5)

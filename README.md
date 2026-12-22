@@ -42,7 +42,9 @@ h = DF_Chart("hist", "Heights"): DF_ChartSeries h, "cm", v(): DF_ChartBins h, 12
 
 `DF_ChartCategories c, names$` names the bars or slices (one per line, as
 `DF_Unique$` gives them), `DF_ChartLegend c, 0` hides the legend (it shows for several
-series and for a pie), `DF_ChartSVG$(c)` returns the SVG text. SVG text is real
+series and for a pie), `DF_ChartSVG$(c)` returns the SVG text. A color is `#rgb`, `#rrggbb` or a
+basic name (black white red green blue yellow orange purple gray brown pink cyan magenta navy teal);
+anything else is an error. Infinity and numbers beyond 1E+300 are left out, like missing values. SVG text is real
 `<text>` in UTF-8, so Thai and every other script show. PNG files (RGB, deflate) are
 drawn by the module itself with the built-in 8 x 16 font, which has the code page 437
 letters only: other characters become `?` there.
@@ -60,13 +62,26 @@ t = DF_ReadXLSX("report.xlsx", "Totals")        ' a sheet by name, or the first 
 
 The header row is bold, numbers are numbers and text (UTF-8) goes in shared strings.
 Reading takes shared and inline strings, numbers, TRUE/FALSE (as text), empty and error
-cells (missing); a column of numbers becomes a number column, as in `DF_ReadCSV`. Dates
-stay numbers (days since 1900, as Excel keeps them). Charts and Excel files are made by
+cells (missing); a column of numbers becomes a number column, as in `DF_ReadCSV`. A text
+cell stays text whatever it looks like (`0812345678`, `007`, `None`); only in a column whose
+other cells are numbers do N/A, NaN, null and the like mean missing. Dates
+stay numbers (days since 1900, as Excel keeps them). `DF_SaveXLSX` leaves the sheets added with
+`DF_AddSheet` alone; `DF_SaveSheets` starts a new workbook, also when it cannot write the file.
+A file is replaced only when the new one is complete. Charts and Excel files are made by
 the BASIC module (Excel files with the standard `zip` module).
 
 [examples/report.bas](examples/report.bas) makes five charts and a workbook.
 
 ## Notes
+
+A number column holds DOUBLE values. A CSV column with a whole number that a DOUBLE cannot hold
+exactly (an id such as `1234567890123456789`) is therefore a text column; `DF_AsType df, "id",
+"number"` rounds it if you want numbers. Leading zeros of a CSV column of numbers are lost. CSV
+files must be UTF-8: another encoding is an error, not a table with broken letters.
+
+In expressions `round` takes halves away from zero (2.5 gives 3; pandas gives 2), and `min` and
+`max` leave a missing value out (`max(5, missing)` is 5), while other arithmetic with a missing
+value is missing.
 
 Numbers go in and out as text (`DF_Values$`, `DF_FromValues`): the shape on
 the first line, then one row per line. The `dfai` module of the

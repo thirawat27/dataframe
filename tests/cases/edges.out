@@ -1,0 +1,30 @@
+text cells stay text
+name,phone,n
+Ann,0812345678,1
+None,007,
+rows of one column: 1 
+sheets that wait
+Sheet1
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="3" uniqueCount="3"><si><t>phone</t></si><si><t>0812345678</t></si><si><t>007</t></si></sst>
+Sheet1|Second
+31 Thai letters: -1 
+32: a sheet name has at most 31 characters: 
+files that cannot be written
+cannot write edges_tmp/none/a.svg
+-1 
+cannot write edges_tmp/dir.xlsx (is it open in another program?)  0 
+the next save: -1  Sheet1
+a sheet with a prefix on every tag
+id,v
+01,5
+ 0 edges_tmp/far.xlsx: the cells of the sheet S are too far apart (1048576 rows, 16384 columns)
+labels after a mistake
+007|0812345678 0 []
+charts
+unknown color zzz (#rgb, #rrggbb or a basic name such as red)
+unknown color #12g (#rgb, #rrggbb or a basic name such as red)
+a scatter chart needs a number column for x
+infinite: 2 4 6 8 1 2 3 4
+tiny: -2e-12 -1e-12 0 1e-12 2e-12 3e-12 1 2 3
+equal and huge: 0.0 0.5 1.0 1.5 2.0 9D+16 9.5D+16 1D+17 1.05D+17 1.1D+17

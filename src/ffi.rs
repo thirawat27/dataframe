@@ -15,7 +15,7 @@
 use std::cell::RefCell;
 use std::path::PathBuf;
 
-use crate::frame::{Fill, Frame, Kind, delimiter, parse_aggs, parse_sort, split_list};
+use crate::frame::{Fill, Frame, Kind, decode, delimiter, parse_aggs, parse_sort, split_list};
 use crate::{DfError, Result, bail, values};
 
 // ------------------------------------------------------------ plumbing
@@ -69,6 +69,24 @@ unsafe fn text(p: *const u8, len: i64) -> String {
     }
     // SAFETY: caller contract.
     String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(p, len as usize) }).into_owned()
+}
+
+/// The bytes of an argument as they are.
+///
+/// # Safety
+/// `p` readable for `len` bytes when `len > 0`, for as long as the result is used.
+unsafe fn raw<'a>(p: *const u8, len: i64) -> &'a [u8] {
+    if len <= 0 || p.is_null() {
+        return &[];
+    }
+    // SAFETY: caller contract.
+    unsafe { std::slice::from_raw_parts(p, len as usize) }
+}
+
+/// The column a program means by `name`: the one with exactly that name (the CSV header `a, b`
+/// names its second column ` b`), else the name without edge spaces.
+fn col_name<'a>(f: &Frame, name: &'a str) -> &'a str {
+    if f.names().iter().any(|n| n == name) { name } else { name.trim() }
 }
 
 /// A file name as OPEN reads one: this system's separators.
@@ -173,8 +191,19 @@ pub unsafe extern "C" fn qb_df_read_csv(p: *const u8, l: i64, dp: *const u8, dl:
 /// `p` readable for `l` bytes, `dp` for `dl` bytes.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn qb_df_from_csv_text(p: *const u8, l: i64, dp: *const u8, dl: i64, header: i32) -> i32 {
+    let src = unsafe { raw(p, l) };
+    run(0, |_| Ok(store(Frame::read_csv(decode(src)?, delim_of(dp, dl)?, header != 0)?)))
+}
+
+/// Reads the cells of a spreadsheet: CSV text split by commas in which the text cells, and
+/// only those, are quoted. They stay text also when they look like numbers.
+///
+/// # Safety
+/// `p` readable for `l` bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn qb_df_from_sheet_text(p: *const u8, l: i64, header: i32) -> i32 {
     let src = unsafe { text(p, l) };
-    run(0, |_| Ok(store(Frame::read_csv(&src, delim_of(dp, dl)?, header != 0)?)))
+    run(0, |_| Ok(store(Frame::read_sheet(&src, header != 0)?)))
 }
 
 /// Writes the frame as a CSV file; 1 when done.
@@ -271,7 +300,7 @@ pub extern "C" fn qb_df_name(df: i32, i: i32) -> i64 {
 pub unsafe extern "C" fn qb_df_type_of(df: i32, p: *const u8, l: i64) -> i64 {
     let name = unsafe { text(p, l) };
     run(-1, |st| {
-        let s = with(df, |f| Ok(f.col(&name)?.kind().to_string()))?;
+        let s = with(df, |f| Ok(f.col(col_name(f, &name))?.kind().to_string()))?;
         Ok(st.text_result(s))
     })
 }
@@ -315,7 +344,7 @@ pub unsafe extern "C" fn qb_df_drop(df: i32, p: *const u8, l: i64) -> i32 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn qb_df_rename(df: i32, op: *const u8, ol: i64, np: *const u8, nl: i64) -> i32 {
     let (old, new) = unsafe { (text(op, ol), text(np, nl)) };
-    make(df, |f| f.rename(old.trim(), new.trim()))
+    make(df, |f| f.rename(col_name(f, &old), new.trim()))
 }
 
 /// # Safety
@@ -382,7 +411,7 @@ pub extern "C" fn qb_df_describe(df: i32) -> i32 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn qb_df_value_counts(df: i32, p: *const u8, l: i64) -> i32 {
     let c = unsafe { text(p, l) };
-    make(df, |f| f.value_counts(c.trim()))
+    make(df, |f| f.value_counts(col_name(f, &c)))
 }
 
 /// The different values of a column, one per line (result buffer).
@@ -393,7 +422,7 @@ pub unsafe extern "C" fn qb_df_value_counts(df: i32, p: *const u8, l: i64) -> i3
 pub unsafe extern "C" fn qb_df_unique(df: i32, p: *const u8, l: i64) -> i64 {
     let c = unsafe { text(p, l) };
     run(-1, |st| {
-        let s = with(df, |f| Ok(f.unique(c.trim())?.join("\n")))?;
+        let s = with(df, |f| Ok(f.unique(col_name(f, &c))?.join("\n")))?;
         Ok(st.text_result(s))
     })
 }
@@ -439,7 +468,7 @@ pub unsafe extern "C" fn qb_df_astype(df: i32, cp: *const u8, cl: i64, kp: *cons
             "coerce" => Kind::Coerce,
             other => bail!("unknown type '{other}' (number, text, coerce)"),
         };
-        Ok(store(with(df, |f| f.astype(col.trim(), k))?))
+        Ok(store(with(df, |f| f.astype(col_name(f, &col), k))?))
     })
 }
 
@@ -450,7 +479,7 @@ pub unsafe extern "C" fn qb_df_astype(df: i32, cp: *const u8, cl: i64, kp: *cons
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn qb_df_compute(df: i32, np: *const u8, nl: i64, ep: *const u8, el: i64) -> i32 {
     let (name, e) = unsafe { (text(np, nl), text(ep, el)) };
-    make(df, |f| f.compute(name.trim(), &e))
+    make(df, |f| f.compute(col_name(f, &name), &e))
 }
 
 /// Adds or replaces a number column from numbers as text (any shape, one value per row).
@@ -462,7 +491,7 @@ pub unsafe extern "C" fn qb_df_set_column_values(df: i32, p: *const u8, l: i64, 
     let (name, src) = unsafe { (text(p, l), text(vp, vl)) };
     run(0, |_| {
         let (_, v) = values::read(&src)?;
-        Ok(store(with(df, |f| f.set_column(name.trim(), &v))?))
+        Ok(store(with(df, |f| f.set_column(col_name(f, &name), &v))?))
     })
 }
 
@@ -474,7 +503,7 @@ pub unsafe extern "C" fn qb_df_set_column_values(df: i32, p: *const u8, l: i64, 
 pub unsafe extern "C" fn qb_df_column_values(df: i32, p: *const u8, l: i64) -> i64 {
     let name = unsafe { text(p, l) };
     run(-1, |st| {
-        let v = with(df, |f| f.column_values(name.trim()))?;
+        let v = with(df, |f| f.column_values(col_name(f, &name)))?;
         Ok(st.text_result(values::write(&[v.len()], &v)))
     })
 }
@@ -526,7 +555,7 @@ pub unsafe extern "C" fn qb_df_get_dummies(df: i32, p: *const u8, l: i64, drop_f
 pub unsafe extern "C" fn qb_df_label_encode(df: i32, p: *const u8, l: i64) -> i32 {
     let name = unsafe { text(p, l) };
     run(0, |st| {
-        let (out, classes) = with(df, |f| f.label_encode(name.trim()))?;
+        let (out, classes) = with(df, |f| f.label_encode(col_name(f, &name)))?;
         st.text_result(classes.join("\n"));
         Ok(store(out))
     })
@@ -560,7 +589,7 @@ pub extern "C" fn qb_df_concat(a: i32, b: i32) -> i32 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn qb_df_get_num(df: i32, row: i64, p: *const u8, l: i64) -> f64 {
     let c = unsafe { text(p, l) };
-    run(f64::NAN, |_| with(df, |f| f.get_num(row, c.trim())))
+    run(f64::NAN, |_| with(df, |f| f.get_num(row, col_name(f, &c))))
 }
 
 /// A cell as text (result buffer); numbers formatted, missing is empty.
@@ -571,7 +600,7 @@ pub unsafe extern "C" fn qb_df_get_num(df: i32, row: i64, p: *const u8, l: i64) 
 pub unsafe extern "C" fn qb_df_get_text(df: i32, row: i64, p: *const u8, l: i64) -> i64 {
     let c = unsafe { text(p, l) };
     run(-1, |st| {
-        let s = with(df, |f| f.get_text(row, c.trim()))?;
+        let s = with(df, |f| f.get_text(row, col_name(f, &c)))?;
         Ok(st.text_result(s))
     })
 }
@@ -583,7 +612,7 @@ pub unsafe extern "C" fn qb_df_get_text(df: i32, row: i64, p: *const u8, l: i64)
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn qb_df_is_na(df: i32, row: i64, p: *const u8, l: i64) -> i32 {
     let c = unsafe { text(p, l) };
-    run(-1, |_| with(df, |f| f.is_na(row, c.trim())).map(i32::from))
+    run(-1, |_| with(df, |f| f.is_na(row, col_name(f, &c))).map(i32::from))
 }
 
 fn with_mut<T>(h: i32, f: impl FnOnce(&mut Frame) -> Result<T>) -> Result<T> {
@@ -604,7 +633,7 @@ fn with_mut<T>(h: i32, f: impl FnOnce(&mut Frame) -> Result<T>) -> Result<T> {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn qb_df_set_num(df: i32, row: i64, p: *const u8, l: i64, v: f64) -> i32 {
     let c = unsafe { text(p, l) };
-    run(0, |_| with_mut(df, |f| f.set_num(row, c.trim(), v)).map(|()| 1))
+    run(0, |_| with_mut(df, |f| f.set_num(row, col_name(f, &c), v)).map(|()| 1))
 }
 
 /// Sets a text cell in place (an empty text makes it missing); 1 when done.
@@ -614,5 +643,5 @@ pub unsafe extern "C" fn qb_df_set_num(df: i32, row: i64, p: *const u8, l: i64, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn qb_df_set_text(df: i32, row: i64, p: *const u8, l: i64, vp: *const u8, vl: i64) -> i32 {
     let (c, v) = unsafe { (text(p, l), text(vp, vl)) };
-    run(0, |_| with_mut(df, |f| f.set_text(row, c.trim(), &v)).map(|()| 1))
+    run(0, |_| with_mut(df, |f| f.set_text(row, col_name(f, &c), &v)).map(|()| 1))
 }

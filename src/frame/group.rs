@@ -111,7 +111,8 @@ fn aggregate(col: &Col, func: AggFn, rows: &[usize]) -> Cell {
         Col::Num(v) => {
             let vals: Vec<f64> = rows.iter().map(|&r| v[r]).filter(|x| !x.is_nan()).collect();
             Cell::Num(match func {
-                AggFn::Sum => vals.iter().sum(),
+                // not sum(): that of no values is -0.0
+                AggFn::Sum => vals.iter().fold(0.0, |a, b| a + b),
                 AggFn::Mean => mean_of(&vals),
                 AggFn::Count => vals.len() as f64,
                 AggFn::Min => vals.iter().copied().fold(f64::NAN, f64::min),
@@ -212,6 +213,16 @@ impl Frame {
         let bk: Vec<usize> = on.iter().map(|k| other.index_of(k)).collect::<Result<_>>()?;
         for (k, (&i, &j)) in on.iter().zip(ak.iter().zip(&bk)) {
             if self.cols[i].kind() != other.cols[j].kind() {
+                if self.cols[i].all_missing() {
+                    let mut a = self.clone();
+                    a.cols[i] = self.cols[i].missing_like(&other.cols[j]);
+                    return a.merge(other, on, &how);
+                }
+                if other.cols[j].all_missing() {
+                    let mut b = other.clone();
+                    b.cols[j] = other.cols[j].missing_like(&self.cols[i]);
+                    return self.merge(&b, on, &how);
+                }
                 bail!("key '{k}' is {} in the left frame and {} in the right one", self.cols[i].kind(), other.cols[j].kind());
             }
         }
@@ -273,7 +284,8 @@ impl Frame {
         Ok(f)
     }
 
-    /// `self` with the rows of `other` below. Both need the same columns (any order) of the same kinds.
+    /// `self` with the rows of `other` below. Both need the same columns (any order) of the same
+    /// kinds; a column with no value at all fits either kind.
     pub fn concat(&self, other: &Frame) -> Result<Frame> {
         if self.cols.len() != other.cols.len() {
             bail!("concat needs the same columns: {} has {}, the other {}", self.names.join(", "), self.cols.len(), other.cols.len());
@@ -281,6 +293,18 @@ impl Frame {
         let mut cols = Vec::new();
         for (n, c) in self.names.iter().zip(&self.cols) {
             let o = other.col(n)?;
+            let (c1, o1);
+            let (c, o) = match (c.kind() == o.kind(), c.all_missing(), o.all_missing()) {
+                (false, true, _) => {
+                    c1 = c.missing_like(o);
+                    (&c1, o)
+                }
+                (false, _, true) => {
+                    o1 = o.missing_like(c);
+                    (c, &o1)
+                }
+                _ => (c, o),
+            };
             cols.push(match (c, o) {
                 (Col::Num(a), Col::Num(b)) => Col::Num(a.iter().chain(b).copied().collect()),
                 (Col::Text(a), Col::Text(b)) => Col::Text(a.iter().chain(b).cloned().collect()),
