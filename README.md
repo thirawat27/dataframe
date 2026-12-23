@@ -87,37 +87,34 @@ Numbers go in and out as text (`DF_Values$`, `DF_FromValues`): the shape on
 the first line, then one row per line. The `dfai` module of the
 [mlkit](https://github.com/thirawat27/mlkit) package turns a frame into a tensor and back.
 
-A program that imports the module needs the library next to it
-(`qb_dataframe.dll`, `libqb_dataframe.so` or `libqb_dataframe.dylib`); `qb`
-copies it there when it builds the program. Every function is described in the
+The package is written in BASIC only: a program that imports the module needs no library next
+to it. (Versions before 0.3.0 had one in Rust, `qb_dataframe`; the functions are the same.)
+Every function is described in the
 [module reference](https://github.com/thirawat27/QBNex/blob/main/docs/manual/en/stdlib.md#dataframe).
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `bas/` | The BASIC module (charts and Excel files are BASIC only) |
+| `bas/` | The module |
 | `examples/` | A program that uses the package |
-| `src/` | The crate `qb-dataframe`: the frame code and the library's exports (pure Rust) |
-| `tests/frame/` | Rust tests against results from pandas (`gen_expected.py` makes them) |
+| `tests/frame/` | Test data and the results of pandas for it (`gen_expected.py` makes them and packs them into `tests/cases/pandas.in`) |
 | `tests/cases/` | Programs with their expected output, run by CI with QBNex |
 
-## Building and testing
+## Testing
+
+To try a change with QBNex, install the folder: `qbit install .` Then run the programs with the
+conformance runner, in a checkout of [QBNex](https://github.com/thirawat27/QBNex) beside this one:
 
 ```text
-cargo build --release
-cargo test
+cargo run --release -p qbnex-conformance -- --qb <qb> --cases ../dataframe/tests/cases
 ```
 
-To try a change with QBNex, copy the library into `lib/<system>/` (for example
-`lib/windows-x64/qb_dataframe.dll`) and install the folder: `qbit install .`
-
 A tag `v<version>` that matches `package.toml` makes the release: the
-[release workflow](.github/workflows/release.yml) builds the library on Windows,
-Linux and macOS and attaches one zip per system, and the
+[release workflow](.github/workflows/release.yml) attaches one zip for every system, and the
 [registry](https://github.com/thirawat27/qbit-registry) bot lists it.
 
 ## License
 
 [MIT](LICENSE): use it, change it and sell what you make with it, as long as the copyright notice
-and the license text stay with copies of dataframe. The library uses no other Rust crate.
+and the license text stay with copies of dataframe.

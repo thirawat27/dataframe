@@ -1,0 +1,210 @@
+CSV
+a,b,c
+1,x;y,2
+3,z,
+
+col0, col1 / x, x.1, Unnamed: 2
+a,b
+1,
+
+(1, 2)
+ 2  1 no column 'b' (columns: a,  b)
+ 2 
+ 3  3 
+Empty DataFrame
+Columns: [a, b]
+Index: []
+ 0 the CSV text ends inside a quoted field (a quote is not closed)
+ 0 data row 1 has 3 fields but the header has 2
+ 0 the delimiter must be one character (or "tab"), not 'ab'
+text that is not UTF-8
+ 0 the CSV text is not UTF-8 (line 3); it may be in a Windows code page such as Windows-874 (save it as "CSV UTF-8")
+ 0 the CSV text is UTF-16, not UTF-8 (save it as "CSV UTF-8")
+ 0 frames_tmp/thai874.csv: the CSV text is not UTF-8 (line 2); it may be in a Windows code page such as Windows-874 (save it as "CSV UTF-8")
+ 0 cannot read frames_tmp/none.csv:
+ 0 cannot read frames_tmp/none.csv:
+ชื่อ,ปี
+กาน้ำ,2569
+ 1 
+numbers: read, and read again from the text that is written (-0 is written as 0)
+0.1 0.1 -1 -1 
+.30000000000000004 0.30000000000000004 -1 -1 
+1e23 1e23 -1 -1 
+9007199254740993: kept as text -1 
+9007199254740992.5 9007199254740992 -1 -1 
+2.2250738585072011e-308 2.225073858507201e-308 -1 -1 
+5e-324 5e-324 -1 -1 
+2.4703282292062328e-324 5e-324 -1 -1 
+1.7976931348623157e308 1.7976931348623157e308 -1 -1 
+123456789012345678901234567890: kept as text -1 
+0.000001 1e-6 -1 -1 
+8.5 8.5 -1 -1 
+77058848281.2893 77058848281.2893 -1 -1 
+1.00000000000000011102230246251565404236316680908203125 1 -1 -1 
+1.00000000000000011102230246251565404236316680908203124 1 -1 -1 
+6.02214076E+23 6.02214076e23 -1 -1 
+-0.0 0 -1  0 
+1e400 inf -1 -1 
+3. 3 -1 -1 
+12345678.9 12345678.9 -1 -1 
+a,b
+inf,-inf
+1,2
+1234567890123456789 text 1234567890123456789
+-9007199254740993 text -9007199254740993
+9007199254740992 number 9007199254740992
+9007199254740991 number 9007199254740991
+1234567890123456800 number 1.2345678901234568e18
+000000000000000000012 number 12
+100000000000000000000000 number 1e23
+1e300 number 1e300
+rounding
+a,r0,r2
+-66.835,-67,-66.83
+2.5,3,2.5
+-2.5,-3,-2.5
+0.4999999999999999,0,0.5
+1234.565,1235,1234.57
+-0.004,0,0
+
+                    a     b
+0  77058848281.289307  1.50
+1            1.250000  2.25
+              a             b
+0  1.000000e-07  1.000000e+16
+1  2.500000e+00  3.000000e+00
+merge
+k,j,v_x,v_y,w
+1,x,10,1,5
+
+k,j,v_x,v_y,w
+1,x,10,1,5
+2,y,20,,
+2,z,,2,6
+
+number: text 3  text 3  text 1  text 0  text 3  
+k,v_sum
+a,0
+b,2
+
+ 3  2 
+values
+a,"b, c",d
+1,2,3
+4,5,6
+col0, col1, col2
+(2, 1)
+ 0 2 column names for 3 columns
+ 0 the shape (2, 2) needs 4 values, the text has 6
+ 0 a frame needs values of 1 or 2 axes, not 3
+the example of the manual
+  name   age     city   salary
+0  Ann  34.0  Bangkok  50000.0
+1  Bob  28.0   Phuket  42000.0
+2  Cat   NaN  Bangkok  61000.5
+3  Dan  45.0  Bangkok      NaN
+  name  age     city   salary
+0  Ann   34  Bangkok  50000.0
+3  Dan   45  Bangkok      NaN
+      city  salary_mean  name_count
+0  Bangkok     55500.25           3
+1   Phuket     42000.00           1
+  name  age     city        salary
+0  Ann   34  Bangkok  50000.000000
+1  Bob   28   Phuket  42000.000000
+2  Cat   34  Bangkok  61000.500000
+3  Dan   45  Bangkok  51000.166667
+             age        salary
+count   3.000000      3.000000
+mean   35.666667  51000.166667
+std     8.621678   9539.654086
+min    28.000000  42000.000000
+25%    31.000000  46000.000000
+50%    34.000000  50000.000000
+75%    39.500000  55500.250000
+max    45.000000  61000.500000
+30,000 rows
+-1 
+ 1000 -1  30000  180000  5000 
+-1 
+freed
+-1 
+-1  30000  1 
+-1 is not a frame (freed already?)
+numbers of many digits, medians and texts
+   a    b
+0  1  2.0
+1  1  2.5
+    c    d   m
+0   0  1.5  -0
+1  -0  1.5   0
+5, 2
+0.14285714285714285, 1
+NaN, NaN
+-0.0000000002857142857142857, -0.000000002
+142857142857142.84, 1000000000000000
+0.00000000000000000000000000005714285714285714, 0.0000000000000000000000000004
+
+a,b
+1,0.14285714285714285
+,
+-2e-9,-2.857142857142857e-10
+1000000000000000,142857142857142.84
+4e-28,5.714285714285714e-29
+
+9, 1
+0.7609624449125756
+8018263.669964836
+0.0000016369829714997421
+0.00000000009933579453459727
+-135762817453541.63
+0.0000000000000000000000000000007888609052210118
+33554432.00000001
+NaN
+0.000000029802322387695313
+
+col0
+0.7609624449125756
+8018263.669964836
+1.6369829714997421e-6
+9.933579453459727e-11
+-135762817453541.63
+7.888609052210118e-31
+33554432.00000001
+""
+2.9802322387695313e-8
+x,y
+5,6
+0.9,
+3.1304951684997055,
+-4.5,-inf
+1,1.25
+2,2
+3,5.75
+3,inf
+g,x_median,y_median,x_std
+a,2.5,4.5,0.9574271077563381
+b,-4.5,,
+c,,,
+g,x,y
+a,3,inf
+a,1,2
+b,2,1
+a,3,2
+b,-4.5,-inf
+a,2,7
+c,2,
+x
+5000
+2499.5
+1443.5200033252052
+0
+1249.75
+2499.5
+3749.25
+4999
+t,count
+Bangkok,2
+Nan,2
+Bangkoks,1
+-1 

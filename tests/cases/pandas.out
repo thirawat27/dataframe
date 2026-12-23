@@ -1,0 +1,139 @@
+reading
+  ok: shape
+  ok: a comma
+  ok: quotes
+  ok: a line break
+  ok: quotes inside
+  ok: NA, null and empty are missing
+  ok: types
+  ok: read.csv
+  ok: round trip
+  ok: round trip with tabs
+describe
+  ok: describe_data.csv
+  ok: describe_iris.csv
+groups
+  ok: groupby_dept.csv
+  ok: groupby_two.csv
+  ok: groupby_iris.csv
+  ok: sizes when no aggregate is named
+  ok: a named aggregate
+  the sum of a text column: cannot take sum of the text column 'city'
+  an unknown aggregate: unknown aggregation 'average' (sum, mean, count, size, min, max, std, median, first, nunique)
+  a column without an aggregate: aggregation 'age' should look like column:function (for example price:sum)
+sort
+  ok: sort_multi.csv
+  ok: sort_age.csv
+  ok: sort_salary_desc.csv
+  ok: sort_city.csv
+filter
+  ok: filter_a.csv
+  ok: filter_b.csv
+  ok: filter_c.csv
+  ok: filter_d.csv
+  ok: filter_e.csv
+    id  name
+12  13  Boss
+15  16   Jim
+  an unknown column: expression: no column 'nope' (columns: id, name, age, city, dept, salary, score, joined, note) (posi...
+  a number beside a text: expression: cannot compare a number with a text (put texts in quotes, numbers without)
+  a number as condition: a filter needs a condition such as age > 30, not a value
+  half an expression: expression: unexpected end of the expression at position 6
+  an open quote: expression: the text starting at position 7 has no closing quote
+  and with a number: expression: 'and' joins two conditions (such as a > 1 and b = 'x')
+  nothing: the expression is empty
+  something left over: expression: unexpected number 3 at position 8
+  ok: a name between backticks
+merge
+  ok: merge_inner.csv
+  ok: merge_left.csv
+  ok: merge_outer.csv
+  an unknown kind of merge: unknown join 'cross' (inner, left, outer)
+  a key that one frame does not have: no column 'id' (columns: dept, boss, budget)
+dummies and labels
+  ok: dummies.csv
+  ok: every text column
+  ok: without the first of each
+  ok: label_dept.csv
+  ok: classes
+  labels of a number column: column 'age' is already numbers
+missing values
+  ok: fill_mean.csv
+  ok: fill_median.csv
+  ok: fill_mode.csv
+  ok: dropna_subset.csv
+  ok: rows with every field
+  ok: a number fills number columns
+  ok: a text fills text columns
+  ok: a number in a text column that is named
+  ok: the mode of a number column
+  a text in a number column: cannot fill the number column 'age' with the text 'Unknown'
+  the mean of texts: cannot take the mean or median of the text column 'city' (use mode)
+computed columns
+  ok: compute.csv
+  ok: a name that exists is replaced
+  ok: a text
+  ok: min
+  a number and a text: expression: '+' works on numbers, not on text
+  an unknown function: expression: unknown function foo()
+counts
+  ok: value_counts_city.csv
+  ok: value_counts_dept.csv
+  ok: unique cities
+  ok: unique species
+  ok: unique numbers, none missing
+tables
+  ok: head of iris
+  ok: iris, 10 rows
+  ok: a table with missing values
+rows and columns
+  ok: head
+  ok: tail
+  ok: the old index as a column
+  ok: the index dropped
+  ok: select in another order
+  ok: drop
+  ok: rename
+  one column twice: column name 'id' appears twice
+  drop an unknown column: no column 'zzz' (columns: id, name, age, city, dept, salary, score, joined, note)
+  rename to a name that exists: cannot rename 'id' to 'age': a column with that name exists
+  rename an unknown column: no column 'nope' (columns: id, name, age, city, dept, salary, score, joined, note)
+  ok: concat
+  ok: concat in another column order
+  concat with other columns: concat needs the same columns: id, name, age, city, dept, salary, score, joined, note has 9, the oth...
+types
+  ok: to text
+  concat of a text and a number column: column 'age' is text in one frame and number in the other (convert one with astype)
+  ok: and back
+  names as numbers: column 'name', row 0: 'Smith, John' is not a number (use coerce to make it missing)
+  ok: coerce
+  an unknown type: unknown type 'date' (number, text, coerce)
+cells
+  ok: set
+  ok: the frame it came from is as before
+  ok: an empty text is missing
+  column 'name' is text; set text, or convert it with astype
+  column 'age' holds numbers; set a number, or convert it with astype
+  row 20 is outside 0 to 19
+  row -1 is outside 0 to 19
+  ok: a number as text
+  ok: values
+  ok: every number column
+  column 'name' is text; encode it first (label encoding or get_dummies)
+  ok: values and back
+  ok: one column
+  ok: set a column
+  ok: rows of a mask
+  a mask of another length: the mask has 2 values for 20 rows
+  a mask that is none: 'bad text' is not a size in the shape line 'bad text'
+  a column of another length: 3 values for 20 rows
+long and deep expressions
+  ok: 100,000 times or
+  ok: a sum of 100,000
+  ok: from left to right
+  100,000 brackets: expression: nested more than 100 deep at position 101
+  100,000 signs: expression: nested more than 100 deep at position 107
+  100,000 times not: expression: nested more than 100 deep at position 404
+  100,000 functions: expression: nested more than 100 deep at position 410
+  ok: 20 brackets
+ 115 right, 0 wrong

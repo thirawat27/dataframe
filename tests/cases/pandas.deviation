@@ -1,0 +1,1 @@
+QBNex extension with no QB64 counterpart (the dataframe package beside pandas 2.3). The tables are compared with the results of pandas in pandas.in; the messages checked by hand.

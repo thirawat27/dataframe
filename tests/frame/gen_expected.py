@@ -1,4 +1,5 @@
-"""Makes the expected results in expected/ with pandas (the tests compare qb-ml to them).
+"""Makes the expected results in expected/ with pandas and packs them, with the data, into
+../cases/pandas.in, the standard input of ../cases/pandas.bas (which compares dataframe to them).
 
     python gen_expected.py
 
@@ -133,4 +134,13 @@ with open(os.path.join(out, "table_iris_long.txt"), "w") as f:
     f.write(repr(iris))
 with open(os.path.join(out, "table_data.txt"), "w") as f:
     f.write(repr(data[["id", "age", "city", "salary", "score"]].head(8)))
+
+# all files in one: "#file name" before each, "#end" at the end
+names = ["data.csv", "depts.csv", "iris.csv"] + ["expected/" + n for n in sorted(os.listdir(out))]
+with open(os.path.join(here, "..", "cases", "pandas.in"), "w", encoding="utf-8", newline="\n") as f:
+    for name in names:
+        with open(os.path.join(here, name), encoding="utf-8", newline="") as src:
+            text = src.read().replace("\r\n", "\n").rstrip("\n")
+        f.write(f"#file {name}\n{text}\n")
+    f.write("#end\n")
 print("done")
