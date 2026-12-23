@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" font-family="sans-serif">
+<rect width="640" height="400" fill="#ffffff"/>
+<text x="320" y="28" font-size="16" text-anchor="middle" fill="#222222" font-weight="bold">Heights</text>
+<text x="50.8" y="348" font-size="11" text-anchor="end" fill="#555555">0</text>
+<line x1="58.8" y1="269" x2="624" y2="269" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50.8" y="273" font-size="11" text-anchor="end" fill="#555555">10</text>
+<line x1="58.8" y1="194" x2="624" y2="194" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50.8" y="198" font-size="11" text-anchor="end" fill="#555555">20</text>
+<line x1="58.8" y1="119" x2="624" y2="119" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50.8" y="123" font-size="11" text-anchor="end" fill="#555555">30</text>
+<line x1="58.8" y1="44" x2="624" y2="44" stroke="#e6e6e6" stroke-width="1"/>
+<text x="50.8" y="48" font-size="11" text-anchor="end" fill="#555555">40</text>
+<line x1="135.9" y1="344" x2="135.9" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="135.9" y="362" font-size="11" text-anchor="middle" fill="#555555">150</text>
+<line x1="285.5" y1="344" x2="285.5" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="285.5" y="362" font-size="11" text-anchor="middle" fill="#555555">160</text>
+<line x1="435" y1="344" x2="435" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="435" y="362" font-size="11" text-anchor="middle" fill="#555555">170</text>
+<line x1="584.5" y1="344" x2="584.5" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="584.5" y="362" font-size="11" text-anchor="middle" fill="#555555">180</text>
+<rect x="59.3" y="321.5" width="46.1" height="22.5" fill="#4e79a7"/>
+<rect x="106.4" y="306.5" width="46.1" height="37.5" fill="#4e79a7"/>
+<rect x="153.5" y="269" width="46.1" height="75" fill="#4e79a7"/>
+<rect x="200.6" y="224" width="46.1" height="120" fill="#4e79a7"/>
+<rect x="247.7" y="186.5" width="46.1" height="157.5" fill="#4e79a7"/>
+<rect x="294.8" y="89" width="46.1" height="255" fill="#4e79a7"/>
+<rect x="341.9" y="119" width="46.1" height="225" fill="#4e79a7"/>
+<rect x="389" y="104" width="46.1" height="240" fill="#4e79a7"/>
+<rect x="436.1" y="201.5" width="46.1" height="142.5" fill="#4e79a7"/>
+<rect x="483.2" y="224" width="46.1" height="120" fill="#4e79a7"/>
+<rect x="530.3" y="284" width="46.1" height="60" fill="#4e79a7"/>
+<rect x="577.4" y="299" width="46.1" height="45" fill="#4e79a7"/>
+<line x1="58.8" y1="44" x2="58.8" y2="344" stroke="#333333" stroke-width="1"/>
+<line x1="58.8" y1="344" x2="624" y2="344" stroke="#333333" stroke-width="1"/>
+<text x="341.4" y="386" font-size="12" text-anchor="middle" fill="#333333">cm</text>
+<text x="22" y="194" font-size="12" text-anchor="middle" fill="#333333" transform="rotate(-90 22 194)">people</text>
+</svg>

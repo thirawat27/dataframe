@@ -4,6 +4,8 @@ A [QBNex](https://github.com/thirawat27/QBNex) package for tables of named colum
 (numbers or text), like a pandas DataFrame: CSV and Excel files, filters, sorting,
 group by, merge, missing values, statistics, and charts saved as SVG or PNG.
 
+[ภาษาไทย](README.th.md)
+
 ```text
 qbit install dataframe
 ```
@@ -18,6 +20,41 @@ df = DF_ReadCSV("people.csv")
 DF_Print DF_Sort(df, "age desc")
 DF_Print DF_GroupBy(df, "city", "salary:mean")
 ```
+
+## Showcase
+
+Everything here comes from [examples/report.bas](examples/report.bas). It prints a table, the sheets of the
+workbook it wrote, and a sheet read back:
+
+```text
+  month  north  south  east
+0   Jan    120     80    45
+1   Feb    135     95    52
+2   Mar    150     90    61
+3   Apr    142    110    70
+4   May    168    125    66
+5   Jun    181    140    79
+Sales
+Totals
+  region  units_sum
+0   East        373
+1  North        931
+2  South        640
+```
+
+<table align="center">
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/sales_line.svg" width="100%" alt="Lines, as SVG"><br>Lines, as SVG</td>
+    <td width="50%" align="center"><img src="docs/images/sales_bar.png" width="100%" alt="Bars, as PNG"><br>Bars, as PNG</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/sales_stacked.svg" width="100%" alt="Stacked bars with a Thai title, as SVG"><br>Stacked bars with a Thai title, as SVG</td>
+    <td width="50%" align="center"><img src="docs/images/sales_pie.png" width="100%" alt="A pie, as PNG"><br>A pie, as PNG</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/heights.svg" width="100%" alt="A histogram of an array, as SVG"><br>A histogram of an array, as SVG</td>
+  </tr>
+</table>
 
 ## Charts
 
@@ -97,6 +134,7 @@ Every function is described in the
 | Path | What |
 | --- | --- |
 | `bas/` | The module |
+| `docs/images/` | The charts of this page, made by the example |
 | `examples/` | A program that uses the package |
 | `tests/frame/` | Test data and the results of pandas for it (`gen_expected.py` makes them and packs them into `tests/cases/pandas.in`) |
 | `tests/cases/` | Programs with their expected output, run by CI with QBNex |

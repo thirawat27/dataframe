@@ -1,0 +1,150 @@
+# dataframe
+
+แพ็กเกจของ [QBNex](https://github.com/thirawat27/QBNex) สำหรับตารางที่คอลัมน์มีชื่อ (ตัวเลขหรือข้อความ)
+แบบ DataFrame ของ pandas อ่านเขียนไฟล์ CSV และ Excel กรอง เรียง จัดกลุ่ม รวมตาราง จัดการค่าที่หายไป
+คำนวณสถิติ และสร้างกราฟเป็น SVG หรือ PNG
+
+[English](README.md)
+
+```text
+qbit install dataframe
+```
+
+อัปเดตด้วย `qbit update dataframe` ถ้าอยู่ในโปรเจกต์ (โฟลเดอร์ที่มี `qbnex.toml` ซึ่ง `qbit init` สร้างให้)
+คำสั่ง `qbit install dataframe` จะบันทึกรุ่นไว้ใน `qbnex.lock` ด้วย ทุกเครื่องจึงใช้รุ่นเดียวกัน
+แพ็กเกจอื่นอยู่ที่ [qbit registry](https://github.com/thirawat27/qbit-registry)
+
+```basic
+'$IMPORT:'dataframe'
+df = DF_ReadCSV("people.csv")
+DF_Print DF_Sort(df, "age desc")
+DF_Print DF_GroupBy(df, "city", "salary:mean")
+```
+
+## Showcase
+
+ทั้งหมดนี้มาจาก [examples/report.bas](examples/report.bas) ซึ่งพิมพ์ตาราง ชื่อชีตของไฟล์ Excel ที่สร้าง และชีตที่อ่านกลับมา:
+
+```text
+  month  north  south  east
+0   Jan    120     80    45
+1   Feb    135     95    52
+2   Mar    150     90    61
+3   Apr    142    110    70
+4   May    168    125    66
+5   Jun    181    140    79
+Sales
+Totals
+  region  units_sum
+0   East        373
+1  North        931
+2  South        640
+```
+
+<table align="center">
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/sales_line.svg" width="100%" alt="กราฟเส้น เป็น SVG"><br>กราฟเส้น เป็น SVG</td>
+    <td width="50%" align="center"><img src="docs/images/sales_bar.png" width="100%" alt="กราฟแท่ง เป็น PNG"><br>กราฟแท่ง เป็น PNG</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/sales_stacked.svg" width="100%" alt="กราฟแท่งซ้อน มีชื่อภาษาไทย เป็น SVG"><br>กราฟแท่งซ้อน มีชื่อภาษาไทย เป็น SVG</td>
+    <td width="50%" align="center"><img src="docs/images/sales_pie.png" width="100%" alt="กราฟวงกลม เป็น PNG"><br>กราฟวงกลม เป็น PNG</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/heights.svg" width="100%" alt="ฮิสโทแกรมจาก array เป็น SVG"><br>ฮิสโทแกรมจาก array เป็น SVG</td>
+  </tr>
+</table>
+
+## กราฟ
+
+มีกราฟเส้น แท่ง (วางข้างกันหรือซ้อนกัน) จุด วงกลม และฮิสโทแกรม บันทึกเป็น SVG หรือ PNG พร้อมชื่อกราฟ
+ชื่อแกน คำอธิบายสี สเกลเลขกลม สี และขนาด คำสั่งเดียววาดคอลัมน์ของตารางได้เลย
+ถ้าต้องการปรับละเอียดให้ใช้ handle ของกราฟ และใช้กับ array ได้ด้วย:
+
+```basic
+DF_Plot df, "line", "month", "north, south", "sales.svg", "Sales by month"
+
+c = DF_Chart("stacked", "ยอดขาย")               ' line bar stacked scatter pie hist
+DF_ChartFrame c, df, "month", "north, south"   ' คอลัมน์แกน x (กลุ่มหรือตัวเลข) และคอลัมน์แกน y
+DF_ChartLabels c, "Month", "Units"
+DF_ChartColors c, "#1b9e77, #d95f02"           ' หรือ red, navy, ... ที่เหลือใช้ชุดสีในตัว
+DF_ChartSize c, 800, 450                        ' ปกติ 640 x 400
+DF_ChartSave c, "sales.png"                     ' .svg หรือ .png
+DF_ChartFree c
+
+DIM v(1 TO 200) AS DOUBLE                       ' array: DF_ChartSeries, DF_ChartXY
+h = DF_Chart("hist", "Heights"): DF_ChartSeries h, "cm", v(): DF_ChartBins h, 12
+```
+
+`DF_ChartCategories c, names$` ตั้งชื่อแท่งหรือชิ้น (บรรทัดละชื่อ แบบที่ `DF_Unique$` ให้มา)
+`DF_ChartLegend c, 0` ซ่อนคำอธิบายสี (ปกติแสดงเมื่อมีหลายชุดข้อมูลหรือเป็นกราฟวงกลม)
+`DF_ChartSVG$(c)` คืนข้อความ SVG สีเขียนเป็น `#rgb`, `#rrggbb` หรือชื่อสีพื้นฐาน (black white red green blue
+yellow orange purple gray brown pink cyan magenta navy teal) นอกเหนือจากนี้เป็น error
+ค่าอนันต์และเลขที่เกิน 1E+300 ถูกข้ามไปเหมือนค่าที่หายไป ข้อความใน SVG เป็น `<text>` จริงแบบ UTF-8
+จึงแสดงภาษาไทยและภาษาอื่นได้ ส่วน PNG (RGB, deflate) โมดูลวาดเองด้วยฟอนต์ 8 x 16 ในตัว
+ซึ่งมีเฉพาะตัวอักษรของ code page 437 ตัวอื่นจะกลายเป็น `?`
+
+## ไฟล์ Excel
+
+```basic
+DF_SaveXLSX df, "people.xlsx", "People"         ' ชีตเดียว
+DF_AddSheet df, "People"                        ' หลายชีตในไฟล์เดียว
+DF_AddSheet totals, "Totals", "24, 12"          ' ความกว้างคอลัมน์เป็นจำนวนตัวอักษร ("" คือพอดีข้อความ)
+DF_SaveSheets "report.xlsx"
+PRINT DF_XLSXSheets$("report.xlsx")             ' ชื่อชีต บรรทัดละชื่อ
+t = DF_ReadXLSX("report.xlsx", "Totals")        ' ชีตตามชื่อ หรือชีตแรก
+```
+
+แถวหัวตารางเป็นตัวหนา ตัวเลขเป็นตัวเลขจริง และข้อความ (UTF-8) เก็บใน shared strings
+ตอนอ่านรับทั้ง shared string, inline string, ตัวเลข, TRUE/FALSE (เป็นข้อความ) เซลล์ว่าง และเซลล์ error (ค่าที่หายไป)
+คอลัมน์ที่เป็นตัวเลขจะเป็นคอลัมน์ตัวเลขเหมือน `DF_ReadCSV` เซลล์ข้อความยังเป็นข้อความเสมอไม่ว่าหน้าตาเป็นอย่างไร
+(`0812345678`, `007`, `None`) มีเฉพาะคอลัมน์ที่เซลล์อื่นเป็นตัวเลขเท่านั้นที่ N/A, NaN, null และคำทำนองนี้หมายถึงค่าที่หายไป
+วันที่ยังเป็นตัวเลข (จำนวนวันนับจากปี 1900 ตามที่ Excel เก็บ) `DF_SaveXLSX` ไม่ยุ่งกับชีตที่เพิ่มด้วย `DF_AddSheet`
+ส่วน `DF_SaveSheets` เริ่มสมุดงานใหม่ทุกครั้ง แม้เขียนไฟล์ไม่สำเร็จ ไฟล์เดิมถูกแทนที่เมื่อไฟล์ใหม่สมบูรณ์แล้วเท่านั้น
+กราฟและไฟล์ Excel สร้างด้วยโมดูล BASIC ล้วน (ไฟล์ Excel ใช้โมดูลมาตรฐาน `zip`)
+
+[examples/report.bas](examples/report.bas) สร้างกราฟห้าแบบและสมุดงานหนึ่งไฟล์
+
+## เรื่องที่ควรรู้
+
+คอลัมน์ตัวเลขเก็บค่าเป็น DOUBLE คอลัมน์ CSV ที่มีเลขจำนวนเต็มซึ่ง DOUBLE เก็บให้ตรงไม่ได้
+(เช่นรหัส `1234567890123456789`) จึงเป็นคอลัมน์ข้อความ ถ้าต้องการตัวเลขให้ใช้ `DF_AsType df, "id", "number"`
+ซึ่งจะปัดเศษ เลขศูนย์นำหน้าในคอลัมน์ตัวเลขของ CSV จะหายไป ไฟล์ CSV ต้องเป็น UTF-8
+รหัสตัวอักษรอื่นเป็น error ไม่ใช่ตารางที่ตัวอักษรเพี้ยน
+
+ในนิพจน์ `round` ปัดครึ่งออกจากศูนย์ (2.5 ได้ 3 ส่วน pandas ได้ 2) `min` และ `max` ข้ามค่าที่หายไป
+(`max(5, missing)` ได้ 5) การคำนวณอื่นที่มีค่าที่หายไปจะได้ค่าที่หายไป
+
+ตัวเลขเข้าออกเป็นข้อความ (`DF_Values$`, `DF_FromValues`): บรรทัดแรกคือขนาด แล้วตามด้วยบรรทัดละแถว
+โมดูล `dfai` ของแพ็กเกจ [mlkit](https://github.com/thirawat27/mlkit) แปลงตารางเป็น tensor และแปลงกลับ
+
+แพ็กเกจเขียนด้วย BASIC ล้วน โปรแกรมที่ใช้โมดูลนี้จึงไม่ต้องมีไลบรารีวางไว้ข้าง ๆ
+(รุ่นก่อน 0.3.0 มีไลบรารี Rust ชื่อ `qb_dataframe` ฟังก์ชันเหมือนเดิม)
+คำอธิบายของทุกฟังก์ชันอยู่ใน
+[คู่มือโมดูล](https://github.com/thirawat27/QBNex/blob/main/docs/manual/th/stdlib.md#dataframe)
+
+## โครงสร้าง
+
+| ที่อยู่ | คืออะไร |
+| --- | --- |
+| `bas/` | ตัวโมดูล |
+| `docs/images/` | กราฟในหน้านี้ ซึ่งตัวอย่างสร้างขึ้น |
+| `examples/` | โปรแกรมที่ใช้แพ็กเกจ |
+| `tests/frame/` | ข้อมูลทดสอบและผลลัพธ์ของ pandas (`gen_expected.py` สร้างและรวมไว้ใน `tests/cases/pandas.in`) |
+| `tests/cases/` | โปรแกรมพร้อมผลที่ต้องได้ ซึ่ง CI รันด้วย QBNex |
+
+## การทดสอบ
+
+ถ้าจะลองสิ่งที่แก้กับ QBNex ให้ติดตั้งโฟลเดอร์นี้: `qbit install .` แล้วรันโปรแกรมทดสอบด้วยตัวรัน conformance
+ในสำเนาของ [QBNex](https://github.com/thirawat27/QBNex) ที่อยู่ข้างกัน:
+
+```text
+cargo run --release -p qbnex-conformance -- --qb <qb> --cases ../dataframe/tests/cases
+```
+
+แท็ก `v<version>` ที่ตรงกับ `package.toml` เป็นตัวปล่อยรุ่น: [release workflow](.github/workflows/release.yml)
+แนบ zip ไฟล์เดียวที่ใช้ได้ทุกระบบ แล้วบอตของ [registry](https://github.com/thirawat27/qbit-registry) จะขึ้นรายการให้เอง
+
+## สัญญาอนุญาต
+
+[MIT](LICENSE): ใช้ แก้ไข และขายสิ่งที่ทำจากมันได้ ขอแค่เก็บประกาศลิขสิทธิ์และข้อความใบอนุญาตไว้กับสำเนาของ dataframe
