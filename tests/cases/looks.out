@@ -1,0 +1,232 @@
+== looks.xlsx
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:E4"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/></sheetView></sheetViews><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="8" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/><col min="5" max="5" width="21" customWidth="1"/></cols><sheetData><row r="1"><c r="A1" s="1" t="s"><v>0</v></c><c r="B1" s="1" t="s"><v>1</v></c><c r="C1" s="1" t="s"><v>2</v></c><c r="D1" s="1" t="s"><v>3</v></c><c r="E1" s="1" t="s"><v>4</v></c></row><row r="2"><c r="A2" s="2"><v>45657</v></c><c r="B2" t="s"><v>5</v></c><c r="C2" s="3"><v>1234.5</v></c><c r="D2" s="4"><v>0.125</v></c><c r="E2" s="5"><v>45292.5</v></c></row><row r="3"><c r="A3" s="2"><v>59</v></c><c r="B3" t="s"><v>6</v></c><c r="C3" s="3"><v>-2</v></c><c r="E3" s="5" t="s"><v>7</v></c></row><row r="4"><c r="A4" s="2" t="s"><v>8</v></c><c r="B4" t="s"><v>9</v></c><c r="C4" s="3"><v>3000000</v></c><c r="D4" s="4"><v>1</v></c><c r="E4" s="5"><v>61</v></c></row></sheetData><autoFilter ref="A1:E4"/></worksheet>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="4"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/><numFmt numFmtId="165" formatCode="#,##0.00"/><numFmt numFmtId="166" formatCode="0.0%"/><numFmt numFmtId="167" formatCode="d mmm yyyy hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets><sheet name="One" sheetId="1" r:id="rId1"/></sheets></workbook>
+     day name      price   rate        when
+0  45657    ก     1234.5  0.125     45292.5
+1     59    b       -2.0    NaN  1899-12-31
+2   soon    c  3000000.0  1.000          61
+== looks2.xlsx
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:E4"/><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="8" customWidth="1"/><col min="3" max="3" width="9" customWidth="1"/><col min="4" max="4" width="8" customWidth="1"/><col min="5" max="5" width="21" customWidth="1"/></cols><sheetData><row r="1"><c r="A1" s="1" t="s"><v>0</v></c><c r="B1" s="1" t="s"><v>1</v></c><c r="C1" s="1" t="s"><v>2</v></c><c r="D1" s="1" t="s"><v>3</v></c><c r="E1" s="1" t="s"><v>4</v></c></row><row r="2"><c r="A2" t="s"><v>5</v></c><c r="B2" t="s"><v>6</v></c><c r="C2"><v>1234.5</v></c><c r="D2"><v>0.125</v></c><c r="E2" t="s"><v>7</v></c></row><row r="3"><c r="A3" t="s"><v>8</v></c><c r="B3" t="s"><v>9</v></c><c r="C3"><v>-2</v></c><c r="E3" t="s"><v>10</v></c></row><row r="4"><c r="A4" t="s"><v>11</v></c><c r="B4" t="s"><v>12</v></c><c r="C4"><v>3000000</v></c><c r="D4"><v>1</v></c><c r="E4" t="s"><v>13</v></c></row></sheetData></worksheet>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>
+== looks2.xlsx
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:E4"/><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="8" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/><col min="5" max="5" width="21" customWidth="1"/></cols><sheetData><row r="1"><c r="A1" s="1" t="s"><v>0</v></c><c r="B1" s="1" t="s"><v>1</v></c><c r="C1" s="1" t="s"><v>2</v></c><c r="D1" s="1" t="s"><v>3</v></c><c r="E1" s="1" t="s"><v>4</v></c></row><row r="2"><c r="A2" s="3"><v>45657</v></c><c r="B2" t="s"><v>6</v></c><c r="C2" s="2"><v>1234.5</v></c><c r="D2" s="2"><v>0.125</v></c><c r="E2" t="s"><v>7</v></c></row><row r="3"><c r="A3" s="3"><v>59</v></c><c r="B3" t="s"><v>9</v></c><c r="C3" s="2"><v>-2</v></c><c r="E3" t="s"><v>10</v></c></row><row r="4"><c r="A4" s="3" t="s"><v>11</v></c><c r="B4" t="s"><v>12</v></c><c r="C4" s="2"><v>3000000</v></c><c r="D4" s="2"><v>1</v></c><c r="E4" t="s"><v>13</v></c></row></sheetData></worksheet>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="yyyy-mm-dd"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Plain" sheetId="1" r:id="rId1"/><sheet name="Look" sheetId="2" r:id="rId2"/></sheets></workbook>
+== hbar
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" font-family="sans-serif">
+<rect width="320" height="200" fill="#ffffff"/>
+<text x="54.3" y="60.5" font-size="11" text-anchor="end" fill="#555555">กรุงเทพ</text>
+<text x="54.3" y="133.5" font-size="11" text-anchor="end" fill="#555555">Phuket</text>
+<text x="62.3" y="184" font-size="11" text-anchor="middle" fill="#555555">-1</text>
+<line x1="112" y1="20" x2="112" y2="166" stroke="#e6e6e6" stroke-width="1"/>
+<text x="112" y="184" font-size="11" text-anchor="middle" fill="#555555">0</text>
+<line x1="161.7" y1="20" x2="161.7" y2="166" stroke="#e6e6e6" stroke-width="1"/>
+<text x="161.7" y="184" font-size="11" text-anchor="middle" fill="#555555">1</text>
+<line x1="211.4" y1="20" x2="211.4" y2="166" stroke="#e6e6e6" stroke-width="1"/>
+<text x="211.4" y="184" font-size="11" text-anchor="middle" fill="#555555">2</text>
+<line x1="261" y1="20" x2="261" y2="166" stroke="#e6e6e6" stroke-width="1"/>
+<text x="261" y="184" font-size="11" text-anchor="middle" fill="#555555">3</text>
+<rect x="112" y="27.3" width="149.1" height="29.2" fill="#4e79a7"/>
+<rect x="62.3" y="56.5" width="49.7" height="29.2" fill="#f28e2b"/>
+<rect x="112" y="129.5" width="99.4" height="29.2" fill="#f28e2b"/>
+<line x1="112" y1="20" x2="112" y2="166" stroke="#333333" stroke-width="1"/>
+<line x1="62.3" y1="166" x2="261" y2="166" stroke="#333333" stroke-width="1"/>
+<rect x="273" y="21" width="12" height="12" fill="#4e79a7"/>
+<text x="291" y="32" font-size="12" text-anchor="start" fill="#333333">a</text>
+<rect x="273" y="41" width="12" height="12" fill="#f28e2b"/>
+<text x="291" y="52" font-size="12" text-anchor="start" fill="#333333">b</text>
+</svg>
+== heatmap
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" font-family="sans-serif">
+<rect width="320" height="200" fill="#ffffff"/>
+<text x="54.3" y="60.5" font-size="11" text-anchor="end" fill="#555555">กรุงเทพ</text>
+<text x="54.3" y="133.5" font-size="11" text-anchor="end" fill="#555555">Phuket</text>
+<text x="110.5" y="184" font-size="11" text-anchor="middle" fill="#555555">a</text>
+<rect x="62.3" y="20" width="96.5" height="73" fill="#4e79a7"/>
+<text x="110.5" y="60.5" font-size="11" text-anchor="middle" fill="#ffffff">3</text>
+<rect x="62.3" y="93" width="96.5" height="73" fill="#f2f2f2"/>
+<text x="207" y="184" font-size="11" text-anchor="middle" fill="#555555">b</text>
+<rect x="158.8" y="20" width="96.5" height="73" fill="#fbd9b8"/>
+<text x="207" y="60.5" font-size="11" text-anchor="middle" fill="#222222">-1</text>
+<rect x="158.8" y="93" width="96.5" height="73" fill="#89a6c4"/>
+<text x="207" y="133.5" font-size="11" text-anchor="middle" fill="#ffffff">2</text>
+<rect x="269.2" y="20" width="14" height="146" fill="#507ba8"/>
+<rect x="269.2" y="22.9" width="14" height="143.1" fill="#557eab"/>
+<rect x="269.2" y="25.8" width="14" height="140.2" fill="#5a82ad"/>
+<rect x="269.2" y="28.8" width="14" height="137.2" fill="#5f86af"/>
+<rect x="269.2" y="31.7" width="14" height="134.3" fill="#6389b2"/>
+<rect x="269.2" y="34.6" width="14" height="131.4" fill="#688db4"/>
+<rect x="269.2" y="37.5" width="14" height="128.5" fill="#6d90b6"/>
+<rect x="269.2" y="40.4" width="14" height="125.6" fill="#7194b9"/>
+<rect x="269.2" y="43.4" width="14" height="122.6" fill="#7697bb"/>
+<rect x="269.2" y="46.3" width="14" height="119.7" fill="#7b9bbd"/>
+<rect x="269.2" y="49.2" width="14" height="116.8" fill="#809fc0"/>
+<rect x="269.2" y="52.1" width="14" height="113.9" fill="#84a2c2"/>
+<rect x="269.2" y="55" width="14" height="111" fill="#89a6c4"/>
+<rect x="269.2" y="58" width="14" height="108" fill="#8ea9c7"/>
+<rect x="269.2" y="60.9" width="14" height="105.1" fill="#92adc9"/>
+<rect x="269.2" y="63.8" width="14" height="102.2" fill="#97b0cb"/>
+<rect x="269.2" y="66.7" width="14" height="99.3" fill="#9cb4ce"/>
+<rect x="269.2" y="69.6" width="14" height="96.4" fill="#a1b8d0"/>
+<rect x="269.2" y="72.6" width="14" height="93.4" fill="#a5bbd2"/>
+<rect x="269.2" y="75.5" width="14" height="90.5" fill="#aabfd5"/>
+<rect x="269.2" y="78.4" width="14" height="87.6" fill="#afc2d7"/>
+<rect x="269.2" y="81.3" width="14" height="84.7" fill="#b3c6d9"/>
+<rect x="269.2" y="84.2" width="14" height="81.8" fill="#b8c9dc"/>
+<rect x="269.2" y="87.2" width="14" height="78.8" fill="#bdcdde"/>
+<rect x="269.2" y="90.1" width="14" height="75.9" fill="#c2d1e0"/>
+<rect x="269.2" y="93" width="14" height="73" fill="#c6d4e3"/>
+<rect x="269.2" y="95.9" width="14" height="70.1" fill="#cbd8e5"/>
+<rect x="269.2" y="98.8" width="14" height="67.2" fill="#d0dbe8"/>
+<rect x="269.2" y="101.8" width="14" height="64.2" fill="#d5dfea"/>
+<rect x="269.2" y="104.7" width="14" height="61.3" fill="#d9e2ec"/>
+<rect x="269.2" y="107.6" width="14" height="58.4" fill="#dee6ef"/>
+<rect x="269.2" y="110.5" width="14" height="55.5" fill="#e3eaf1"/>
+<rect x="269.2" y="113.4" width="14" height="52.6" fill="#e7edf3"/>
+<rect x="269.2" y="116.4" width="14" height="49.6" fill="#ecf1f6"/>
+<rect x="269.2" y="119.3" width="14" height="46.7" fill="#f1f4f8"/>
+<rect x="269.2" y="122.2" width="14" height="43.8" fill="#f6f8fa"/>
+<rect x="269.2" y="125.1" width="14" height="40.9" fill="#fafbfd"/>
+<rect x="269.2" y="128" width="14" height="38" fill="#ffffff"/>
+<rect x="269.2" y="131" width="14" height="35" fill="#fffcf9"/>
+<rect x="269.2" y="133.9" width="14" height="32.1" fill="#fef9f4"/>
+<rect x="269.2" y="136.8" width="14" height="29.2" fill="#fef6ee"/>
+<rect x="269.2" y="139.7" width="14" height="26.3" fill="#fef3e8"/>
+<rect x="269.2" y="142.6" width="14" height="23.4" fill="#fdf0e3"/>
+<rect x="269.2" y="145.6" width="14" height="20.4" fill="#fdeddd"/>
+<rect x="269.2" y="148.5" width="14" height="17.5" fill="#fdead7"/>
+<rect x="269.2" y="151.4" width="14" height="14.6" fill="#fce7d2"/>
+<rect x="269.2" y="154.3" width="14" height="11.7" fill="#fce4cc"/>
+<rect x="269.2" y="157.2" width="14" height="8.8" fill="#fce1c6"/>
+<rect x="269.2" y="160.2" width="14" height="5.8" fill="#fbdec1"/>
+<rect x="269.2" y="163.1" width="14" height="2.9" fill="#fbdbbb"/>
+<text x="289.2" y="30" font-size="11" text-anchor="start" fill="#555555">3</text>
+<text x="289.2" y="166" font-size="11" text-anchor="start" fill="#555555">-1</text>
+</svg>
+== area
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" font-family="sans-serif">
+<rect width="320" height="200" fill="#ffffff"/>
+<text x="28.8" y="170" font-size="11" text-anchor="end" fill="#555555">-1</text>
+<line x1="36.8" y1="117.3" x2="304" y2="117.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="28.8" y="121.3" font-size="11" text-anchor="end" fill="#555555">0</text>
+<line x1="36.8" y1="68.7" x2="304" y2="68.7" stroke="#e6e6e6" stroke-width="1"/>
+<text x="28.8" y="72.7" font-size="11" text-anchor="end" fill="#555555">1</text>
+<line x1="36.8" y1="20" x2="304" y2="20" stroke="#e6e6e6" stroke-width="1"/>
+<text x="28.8" y="24" font-size="11" text-anchor="end" fill="#555555">2</text>
+<line x1="103.6" y1="166" x2="103.6" y2="171" stroke="#333333" stroke-width="1"/>
+<text x="103.6" y="184" font-size="11" text-anchor="middle" fill="#555555">กรุงเทพ</text>
+<line x1="237.2" y1="166" x2="237.2" y2="171" stroke="#333333" stroke-width="1"/>
+<text x="237.2" y="184" font-size="11" text-anchor="middle" fill="#555555">Phuket</text>
+<path d="M103.6,117.3 L103.6,166 L237.2,20 L237.2,117.3 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<polyline fill="none" stroke="#4e79a7" stroke-width="2" stroke-linejoin="round" points="103.6,166 237.2,20"/>
+<circle cx="103.6" cy="166" r="3" fill="#4e79a7"/>
+<circle cx="237.2" cy="20" r="3" fill="#4e79a7"/>
+<line x1="36.8" y1="117.3" x2="304" y2="117.3" stroke="#999999" stroke-width="1"/>
+<line x1="36.8" y1="20" x2="36.8" y2="166" stroke="#333333" stroke-width="1"/>
+<line x1="36.8" y1="166" x2="304" y2="166" stroke="#333333" stroke-width="1"/>
+</svg>
+== box
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" font-family="sans-serif">
+<rect width="320" height="200" fill="#ffffff"/>
+<text x="28.8" y="170" font-size="11" text-anchor="end" fill="#555555">0</text>
+<line x1="36.8" y1="117.3" x2="304" y2="117.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="28.8" y="121.3" font-size="11" text-anchor="end" fill="#555555">10</text>
+<line x1="36.8" y1="68.7" x2="304" y2="68.7" stroke="#e6e6e6" stroke-width="1"/>
+<text x="28.8" y="72.7" font-size="11" text-anchor="end" fill="#555555">20</text>
+<line x1="36.8" y1="20" x2="304" y2="20" stroke="#e6e6e6" stroke-width="1"/>
+<text x="28.8" y="24" font-size="11" text-anchor="end" fill="#555555">30</text>
+<line x1="103.6" y1="166" x2="103.6" y2="171" stroke="#333333" stroke-width="1"/>
+<text x="103.6" y="184" font-size="11" text-anchor="middle" fill="#555555">x</text>
+<line x1="237.2" y1="166" x2="237.2" y2="171" stroke="#333333" stroke-width="1"/>
+<text x="237.2" y="184" font-size="11" text-anchor="middle" fill="#555555">y</text>
+<line x1="103.6" y1="146.5" x2="103.6" y2="146.5" stroke="#555555" stroke-width="1"/>
+<line x1="103.6" y1="156.3" x2="103.6" y2="161.1" stroke="#555555" stroke-width="1"/>
+<line x1="80.2" y1="146.5" x2="127" y2="146.5" stroke="#555555" stroke-width="1"/>
+<line x1="80.2" y1="161.1" x2="127" y2="161.1" stroke="#555555" stroke-width="1"/>
+<rect x="56.8" y="146.5" width="93.5" height="9.7" fill="#4e79a7"/>
+<line x1="56.8" y1="151.4" x2="150.3" y2="151.4" stroke="#222222" stroke-width="2"/>
+<circle cx="103.6" cy="20" r="3" fill="#4e79a7" fill-opacity="0.8"/>
+<line x1="237.2" y1="141.7" x2="237.2" y2="141.7" stroke="#555555" stroke-width="1"/>
+<line x1="237.2" y1="141.7" x2="237.2" y2="141.7" stroke="#555555" stroke-width="1"/>
+<line x1="213.8" y1="141.7" x2="260.6" y2="141.7" stroke="#555555" stroke-width="1"/>
+<line x1="213.8" y1="141.7" x2="260.6" y2="141.7" stroke="#555555" stroke-width="1"/>
+<line x1="190.4" y1="141.7" x2="284" y2="141.7" stroke="#222222" stroke-width="2"/>
+<line x1="36.8" y1="20" x2="36.8" y2="166" stroke="#333333" stroke-width="1"/>
+<line x1="36.8" y1="166" x2="304" y2="166" stroke="#333333" stroke-width="1"/>
+</svg>
+== box
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" font-family="sans-serif">
+<rect width="320" height="200" fill="#ffffff"/>
+<text x="28.8" y="170" font-size="11" text-anchor="end" fill="#555555">0</text>
+<line x1="36.8" y1="117.3" x2="304" y2="117.3" stroke="#e6e6e6" stroke-width="1"/>
+<text x="28.8" y="121.3" font-size="11" text-anchor="end" fill="#555555">10</text>
+<line x1="36.8" y1="68.7" x2="304" y2="68.7" stroke="#e6e6e6" stroke-width="1"/>
+<text x="28.8" y="72.7" font-size="11" text-anchor="end" fill="#555555">20</text>
+<line x1="36.8" y1="20" x2="304" y2="20" stroke="#e6e6e6" stroke-width="1"/>
+<text x="28.8" y="24" font-size="11" text-anchor="end" fill="#555555">30</text>
+<line x1="170.4" y1="166" x2="170.4" y2="171" stroke="#333333" stroke-width="1"/>
+<text x="170.4" y="184" font-size="11" text-anchor="middle" fill="#555555">v</text>
+<line x1="170.4" y1="122.2" x2="170.4" y2="131.9" stroke="#555555" stroke-width="1"/>
+<line x1="170.4" y1="153.8" x2="170.4" y2="161.1" stroke="#555555" stroke-width="1"/>
+<line x1="137" y1="122.2" x2="203.8" y2="122.2" stroke="#555555" stroke-width="1"/>
+<line x1="137" y1="161.1" x2="203.8" y2="161.1" stroke="#555555" stroke-width="1"/>
+<rect x="103.6" y="131.9" width="133.6" height="21.9" fill="#4e79a7"/>
+<line x1="103.6" y1="146.5" x2="237.2" y2="146.5" stroke="#222222" stroke-width="2"/>
+<circle cx="170.4" cy="20" r="3" fill="#4e79a7" fill-opacity="0.8"/>
+<line x1="36.8" y1="20" x2="36.8" y2="166" stroke="#333333" stroke-width="1"/>
+<line x1="36.8" y1="166" x2="304" y2="166" stroke="#333333" stroke-width="1"/>
+</svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" font-family="sans-serif">
+<rect width="320" height="200" fill="#ffffff"/>
+<text x="22.4" y="170" font-size="11" text-anchor="end" fill="#555555">0</text>
+<line x1="30.4" y1="129.5" x2="304" y2="129.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="22.4" y="133.5" font-size="11" text-anchor="end" fill="#555555">2</text>
+<line x1="30.4" y1="93" x2="304" y2="93" stroke="#e6e6e6" stroke-width="1"/>
+<text x="22.4" y="97" font-size="11" text-anchor="end" fill="#555555">4</text>
+<line x1="30.4" y1="56.5" x2="304" y2="56.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="22.4" y="60.5" font-size="11" text-anchor="end" fill="#555555">6</text>
+<line x1="30.4" y1="20" x2="304" y2="20" stroke="#e6e6e6" stroke-width="1"/>
+<text x="22.4" y="24" font-size="11" text-anchor="end" fill="#555555">8</text>
+<line x1="30.4" y1="166" x2="30.4" y2="171" stroke="#333333" stroke-width="1"/>
+<text x="30.4" y="184" font-size="11" text-anchor="middle" fill="#555555">0</text>
+<line x1="121.6" y1="166" x2="121.6" y2="171" stroke="#333333" stroke-width="1"/>
+<text x="121.6" y="184" font-size="11" text-anchor="middle" fill="#555555">1</text>
+<line x1="212.8" y1="166" x2="212.8" y2="171" stroke="#333333" stroke-width="1"/>
+<text x="212.8" y="184" font-size="11" text-anchor="middle" fill="#555555">2</text>
+<line x1="304" y1="166" x2="304" y2="171" stroke="#333333" stroke-width="1"/>
+<text x="304" y="184" font-size="11" text-anchor="middle" fill="#555555">3</text>
+<circle cx="30.4" cy="147.8" r="3.5" fill="#4e79a7" fill-opacity="0.8"/>
+<circle cx="121.6" cy="111.3" r="3.5" fill="#4e79a7" fill-opacity="0.8"/>
+<circle cx="212.8" cy="93" r="3.5" fill="#4e79a7" fill-opacity="0.8"/>
+<circle cx="304" cy="20" r="3.5" fill="#4e79a7" fill-opacity="0.8"/>
+<line x1="30.4" y1="153.2" x2="304" y2="32.8" stroke="#4e79a7" stroke-width="2"/>
+<text x="38.4" y="32" font-size="11" text-anchor="start" fill="#4e79a7">y = 2.2x + 0.7, R² = 0.931</text>
+<line x1="30.4" y1="20" x2="30.4" y2="166" stroke="#333333" stroke-width="1"/>
+<line x1="30.4" y1="166" x2="304" y2="166" stroke="#333333" stroke-width="1"/>
+</svg>
+
+png PNG-1 -9 -1 
+hbar-1 -1 
+heatmap-1 -1 
+box-1 -1 
+area-1 -1 
+format 'price' should look like column:format (for example price:money)
+no column 'cost' (columns: day, name, price, rate, when)
+unknown format 'dollars' (int, money, percent, date, datetime or a code such as `0.00`)
+unknown view 'hidden' (freeze, filter)
+a trend line belongs to a scatter or line chart
+ 0 no chart 1

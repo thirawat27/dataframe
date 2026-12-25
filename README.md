@@ -1,14 +1,17 @@
 # dataframe
 
 A [QBNex](https://github.com/thirawat27/QBNex) package for tables of named columns
-(numbers or text), like a pandas DataFrame: CSV and Excel files, filters, sorting,
-group by, merge, missing values, statistics, and charts saved as SVG or PNG.
+(numbers or text), like a pandas DataFrame: CSV, JSON and Excel files, filters, sorting,
+group by, joins, pivot tables, dates, running windows, missing values, statistics, and charts
+saved as SVG or PNG.
 
 [ภาษาไทย](README.th.md)
 
 ```text
 qbit install dataframe
 ```
+
+It brings the [siamtext](https://github.com/thirawat27/siamtext) package along, for Thai dates.
 
 Update it with `qbit update dataframe`. In a project (a folder with `qbnex.toml`; `qbit init` makes
 one), `qbit install dataframe` also pins the version in `qbnex.lock`, so every computer builds with the
@@ -24,7 +27,8 @@ DF_Print DF_GroupBy(df, "city", "salary:mean")
 ## Showcase
 
 Everything here comes from [examples/report.bas](examples/report.bas). It prints a table, the sheets of the
-workbook it wrote, and a sheet read back:
+workbook it wrote, and a sheet read back, and makes a page of a PDF with
+[pagecraft](https://github.com/thirawat27/pagecraft) (`qbit install dataframe pagecraft`):
 
 ```text
   month  north  south  east
@@ -48,7 +52,7 @@ Totals
     <td width="50%" align="center"><img src="docs/images/sales_bar.png" width="100%" alt="Bars, as PNG"><br>Bars, as PNG</td>
   </tr>
   <tr>
-    <td width="50%" align="center"><img src="docs/images/sales_stacked.svg" width="100%" alt="Stacked bars with a Thai title, as SVG"><br>Stacked bars with a Thai title, as SVG</td>
+    <td width="50%" align="center"><img src="docs/images/sales_stacked.svg" width="100%" alt="Stacked bars, as SVG"><br>Stacked bars, as SVG</td>
     <td width="50%" align="center"><img src="docs/images/sales_pie.png" width="100%" alt="A pie, as PNG"><br>A pie, as PNG</td>
   </tr>
   <tr>
@@ -56,16 +60,71 @@ Totals
   </tr>
 </table>
 
+[examples/explore.bas](examples/explore.bas) goes through a year of orders:
+
+<table align="center">
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/months.svg" width="100%" alt="Months and their running mean"><br>Months and their running mean</td>
+    <td width="50%" align="center"><img src="docs/images/quarters.svg" width="100%" alt="A pivot table as a heat map"><br>A pivot table as a heat map</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/spread.svg" width="100%" alt="The spread in each town"><br>The spread in each town</td>
+    <td width="50%" align="center"><img src="docs/images/trend.svg" width="100%" alt="Points with a trend line"><br>Points with a trend line</td>
+  </tr>
+</table>
+
+## What it does
+
+The package has three modules. `dataframe` has the frames, CSV and Excel files, groups, joins and
+charts; the other two bring it along and add to it, so a program carries only what it uses:
+
+| `$IMPORT` | adds |
+| --- | --- |
+| `dataframe_analysis` | dates, running windows, ranks, bins, pivot tables and other shapes |
+| `dataframe_files` | JSON, HTML, Markdown, SQL, fixed width; `DF_Load` and `DF_Save`; CSV files in parts |
+
+```basic
+'$IMPORT:'dataframe_analysis'
+'$IMPORT:'dataframe_files'
+
+' read, clean, add columns
+j = DF_ReadJSON("orders.json", "data.items")
+j = DF_ToDate(j, "day", "dd/mm/bbbb")             ' 31/12/2568 -> 2025-12-31
+j = DF_Compute(j, "size", "if(price * qty >= 1000, 'large', 'small')")
+j = DF_Compute(j, "written", "datetext(day, 'd mmmm bbbb', 'th')")
+
+' by month, with a running mean; a table of town by size; a join
+m = DF_Resample(j, "day", "month", "price:mean, qty:sum as pieces")
+m = DF_Rolling(m, "mean3", "pieces", 3)
+DF_Print DF_Pivot(j, "town", "size", "qty:sum", -1)
+DF_Print DF_Merge(j, towns, "town = name", "left")
+
+' out again
+PRINT DF_ToMarkdown$(m)
+DF_Save m, "months.json"
+DF_SaveXLSX j, "orders.xlsx", "Orders", "", "day:date, price:money", "freeze, filter"
+```
+
+Files larger than the memory come in parts (`DF_OpenCSV`, `DF_ReadPart`); columns named in the last
+argument of `DF_ReadCSV` stay text as written (`007`, `NA`); `DF_AddRow` and `DF_DropRow` change a
+table row by row; arrays go in and out with
+`DF_AddNumbers`, `DF_AddTexts`, `DF_GetNumbers` and `DF_GetTexts`. `DF_ToHTML$`, `DF_ToMarkdown$`,
+`DF_ToJSON$`, `DF_ChartSVG$` and `DF_ChartPNG$` give strings, ready for a web page or a bot.
+
+**[docs/reference.md](docs/reference.md) has every function** and says which module it is in, with ranks, quantiles, bins, correlation,
+changes, fill methods and the functions of expressions.
+
 ## Charts
 
-Line, bar (side by side or stacked), scatter, pie and histogram charts, saved as SVG
+Line, area, bar (side by side, stacked or to the right), scatter (with a trend line), pie, histogram,
+box and heat map charts, saved as SVG
 or PNG, with a title, axis names, a legend, round axis ticks, colors and a size. One
 call draws columns of a frame; a chart handle gives more control, and arrays work too:
 
 ```basic
 DF_Plot df, "line", "month", "north, south", "sales.svg", "Sales by month"
 
-c = DF_Chart("stacked", "ยอดขาย")               ' line bar stacked scatter pie hist
+c = DF_Chart("stacked", "ยอดขาย")               ' line area bar hbar stacked scatter pie hist box heatmap
 DF_ChartFrame c, df, "month", "north, south"   ' x column (categories or numbers), y columns
 DF_ChartLabels c, "Month", "Units"
 DF_ChartColors c, "#1b9e77, #d95f02"           ' or red, navy, ...; the rest from a palette
@@ -79,7 +138,8 @@ h = DF_Chart("hist", "Heights"): DF_ChartSeries h, "cm", v(): DF_ChartBins h, 12
 
 `DF_ChartCategories c, names$` names the bars or slices (one per line, as
 `DF_Unique$` gives them), `DF_ChartLegend c, 0` hides the legend (it shows for several
-series and for a pie), `DF_ChartSVG$(c)` returns the SVG text. A color is `#rgb`, `#rrggbb` or a
+series and for a pie), `DF_ChartTrend c, 1` draws the line that fits best, `DF_ChartSVG$(c)` returns the SVG text and
+`DF_ChartPNG$(c)` the bytes of the PNG file. A color is `#rgb`, `#rrggbb` or a
 basic name (black white red green blue yellow orange purple gray brown pink cyan magenta navy teal);
 anything else is an error. Infinity and numbers beyond 1E+300 are left out, like missing values. SVG text is real
 `<text>` in UTF-8, so Thai and every other script show. PNG files (RGB, deflate) are
@@ -92,6 +152,7 @@ letters only: other characters become `?` there.
 DF_SaveXLSX df, "people.xlsx", "People"         ' one sheet
 DF_AddSheet df, "People"                        ' several sheets in one file
 DF_AddSheet totals, "Totals", "24, 12"          ' column widths in characters ("" fits them)
+DF_AddSheet days, "Days", "", "day:date, price:money", "freeze, filter"  ' formats, header that stays
 DF_SaveSheets "report.xlsx"
 PRINT DF_XLSXSheets$("report.xlsx")             ' the sheet names, one per line
 t = DF_ReadXLSX("report.xlsx", "Totals")        ' a sheet by name, or the first one
@@ -102,14 +163,18 @@ Reading takes shared and inline strings, numbers, TRUE/FALSE (as text), empty an
 cells (missing); a column of numbers becomes a number column, as in `DF_ReadCSV`. A text
 cell stays text whatever it looks like (`0812345678`, `007`, `None`); only in a column whose
 other cells are numbers do N/A, NaN, null and the like mean missing. Dates
-stay numbers (days since 1900, as Excel keeps them). `DF_SaveXLSX` leaves the sheets added with
+stay numbers (days since 1900, as Excel keeps them); `DF_ToDate(df, "day", "excel")` of
+`dataframe_analysis` makes dates of them. `DF_SaveXLSX` leaves the sheets added with
 `DF_AddSheet` alone; `DF_SaveSheets` starts a new workbook, also when it cannot write the file.
 A file is replaced only when the new one is complete. Charts and Excel files are made by
 the BASIC module (Excel files with the standard `zip` module).
 
-[examples/report.bas](examples/report.bas) makes five charts and a workbook.
+[examples/report.bas](examples/report.bas) makes five charts, a workbook and a PDF.
 
 ## Notes
+
+A frame is in memory as a whole: 8 bytes for a number, 4 for a text, and each different text once
+more. `DF_ReadCSV` holds the whole file while it reads; `DF_OpenCSV` takes a larger one in parts.
 
 A number column holds DOUBLE values. A CSV column with a whole number that a DOUBLE cannot hold
 exactly (an id such as `1234567890123456789`) is therefore a text column; `DF_AsType df, "id",
@@ -124,24 +189,27 @@ Numbers go in and out as text (`DF_Values$`, `DF_FromValues`): the shape on
 the first line, then one row per line. The `dfai` module of the
 [mlkit](https://github.com/thirawat27/mlkit) package turns a frame into a tensor and back.
 
-The package is written in BASIC only: a program that imports the module needs no library next
+The package does not run in the web build (`qb web`): the modules `zip`, `hash` and `utf8` that it uses are native.
+
+The package is written in BASIC only: a program that imports it needs no library next
 to it. (Versions before 0.3.0 had one in Rust, `qb_dataframe`; the functions are the same.)
-Every function is described in the
-[module reference](https://github.com/thirawat27/QBNex/blob/main/docs/manual/en/stdlib.md#dataframe).
+Every function is described in the [reference](docs/reference.md).
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `bas/` | The module |
-| `docs/images/` | The charts of this page, made by the example |
-| `examples/` | A program that uses the package |
-| `tests/frame/` | Test data and the results of pandas for it (`gen_expected.py` makes them and packs them into `tests/cases/pandas.in`) |
+| `bas/` | The three modules |
+| `docs/reference.md` | Every function |
+| `docs/images/` | The charts of this page, made by the examples |
+| `examples/` | Programs that use the package |
+| `tests/frame/` | Test data and the results of pandas for it (`gen_expected.py` makes them and packs them into `tests/cases/pandas.in`, `gen_features.py` makes `features.in`) |
 | `tests/cases/` | Programs with their expected output, run by CI with QBNex |
 
 ## Testing
 
-To try a change with QBNex, install the folder: `qbit install .` Then run the programs with the
+To try a change with QBNex, install the folder and the packages that the tests and
+examples use: `qbit install .` and `qbit install qbtest pagecraft`. Then run the programs with the
 conformance runner, in a checkout of [QBNex](https://github.com/thirawat27/QBNex) beside this one:
 
 ```text

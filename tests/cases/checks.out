@@ -1,0 +1,12 @@
+  ok    arrays go in and come back
+  ok    a rolling mean needs a whole window
+  ok    changes and running sums
+  ok    wide to long and back
+  ok    Thai dates are those of siamtext
+  ok    the months of a year
+  ok    columns that stay text as written
+  ok    a row more and a row less
+  ok    a chart is text and bytes
+  ok    an error names what is wrong
+
+10 tests: 10 passed (58 checks)

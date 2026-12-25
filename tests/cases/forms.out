@@ -1,0 +1,162 @@
+== json
+     id   name   ok       tags     x
+0   1.0  สมชาย  1.0  ["a","b"]   NaN
+1  25.0  Aก
+"\  NaN        NaN  -0.5
+2   NaN    NaN  0.0        NaN   NaN
+[{"id": 1, "name": "สมชาย", "ok": 1, "tags": "[\"a\",\"b\"]", "x": null},
+ {"id": 25, "name": "Aก\n\"\\", "ok": null, "tags": null, "x": -0.5},
+ {"id": null, "name": null, "ok": 0, "tags": null, "x": null}]
+
+{"id": 1, "name": "สมชาย", "ok": 1, "tags": "[\"a\",\"b\"]", "x": null}
+{"id": 25, "name": "Aก\n\"\\", "ok": null, "tags": null, "x": -0.5}
+{"id": null, "name": null, "ok": 0, "tags": null, "x": null}
+{"id": [1, 25, null],
+ "name": ["สมชาย", "Aก\n\"\\", null],
+ "ok": [1, null, 0],
+ "tags": ["[\"a\",\"b\"]", null, null],
+ "x": [null, -0.5, null]}
+
+round trip-1 -1 -1 
+   col0 col1
+0     1    a
+1     2    b
+   v
+0  7
+   a  b
+0  1  x
+Empty DataFrame
+Columns: []
+Index: []
+surrogates -1 
+== texts
+| name | price | note |
+| --- | ---: | --- |
+| ข้าว\|ผัด | 45.5 | <b> & "" |
+| O'Neil\ |  | x |
+<table>
+<thead>
+<tr><th>name</th><th class="num">price</th><th>note</th></tr>
+</thead>
+<tbody>
+<tr><td>ข้าว|ผัด</td><td class="num">45.5</td><td>&lt;b&gt; &amp; &quot;&quot;</td></tr>
+<tr><td>O'Neil\</td><td class="num"></td><td>x</td></tr>
+</tbody>
+</table>
+INSERT INTO "menu" ("name", "price", "note") VALUES
+('ข้าว|ผัด', 45.5, '<b> & ""'),
+('O''Neil\', NULL, 'x');
+INSERT INTO `my``menu` (`name`, `price`, `note`) VALUES
+('ข้าว|ผัด', 45.5, '<b> & ""'),
+('O''Neil\\', NULL, 'x');
+name      price  note
+ข้าว|ผัด   45.5  <b> & ""
+O'Neil\          x
+   id      name  qty
+0   1    น้ำปลา   12
+1  20  Pad thai    7
+   col0 col1
+0     7    x
+1     8    y
+== files
+-1 -1 -1 -1 -1 
+== parts
+ 1  300 text 001 14 
+ 2  300 text 000 16 
+ 3  300 text 006 16 
+ 4  100 text 005 16 
+sum 500500 
+== values
+   id city         full       tags         town
+0   1  BKK      Ann Lee  red;green      Bangkok
+1   2  CNX  สมชาย ใจ ดี       blue  Chiang, Mai
+2   3   XX         Cher        NaN        other
+   id city         full       tags  zone
+0   1  BKK      Ann Lee  red;green   1.0
+1   2  CNX  สมชาย ใจ ดี       blue   2.0
+2   3   XX         Cher        NaN   NaN
+   id     city         full       tags
+0   1  กรุงเทพ      Ann Lee  red;green
+1   2      CNX  สมชาย ใจ ดี       blue
+2   3      NaN         Cher        NaN
+   id city         full       tags  first   last
+0   1  BKK      Ann Lee  red;green    Ann    Lee
+1   2  CNX  สมชาย ใจ ดี       blue  สมชาย  ใจ ดี
+2   3   XX         Cher        NaN   Cher    NaN
+   id   tags
+0   1    red
+0   1  green
+1   2   blue
+2   3    NaN
+  column  BKK  CNX  XX
+0     id    1    2   3
+   id city         full       tags      x
+0   1  BKK      Ann Lee  red;green  first
+1   2  CNX  สมชาย ใจ ดี       blue   สม-2
+2   3   XX         Cher        NaN   CH-3
+ 336 -1  34  336  999 
+== dates
+            d
+0  2024-12-31
+1  2024-02-29
+            d
+0  2024-01-05
+1  2024-02-14
+                     d
+0  2024-01-01 12:00:00
+1                  NaN
+2  1900-01-01 00:00:00
+                     d
+0  1970-01-01 00:00:00
+1  2023-12-31 23:59:59
+                     d
+0  2023-12-31 23:30:00
+1                  NaN
+            m                    thai        next  wk  since
+0  2024-01-31       พ. 31 มกราคม 2567  2024-02-29   5     30
+1  2024-02-29  พฤ. 29 กุมภาพันธ์ 2567  2024-03-29   9     59
+2  2024-03-31      อา. 31 มีนาคม 2567  2024-04-30  13     90
+3  2024-04-30       อ. 30 เมษายน 2567  2024-05-30  18    120
+4  2024-05-31      ศ. 31 พฤษภาคม 2567  2024-06-30  22    151
+== bad input
+ 0 the JSON text is empty
+ 0 JSON line 1: a name between double quotes was expected
+ 0 JSON line 1: a comma or ] was expected
+ 0 JSON line 1: a number is not written as JSON writes it
+ 0 JSON line 1: there is more text behind the value
+ 0 JSON line 1: a string has a wrong escape (\)
+ 0 JSON line 1: nested more than 100 deep
+ 0 JSON line 1: a list of rows or an object was expected
+ 0 the JSON text has no 'b' (looking for b.c)
+ 0 cannot read nothing.json: there is no such file
+ 0 '0' is not a width (1 to 100000 characters)
+ 0 'x' is not a width (1 to 100000 characters)
+ 0 cannot tell what nothing.zzz is (.csv, .tsv, .json, .jsonl, .ndjson, .xlsx, .txt)
+cannot tell how to write forms.zzz (.csv, .tsv, .json, .jsonl, .ndjson, .xlsx, .txt, .html, .md, .sql)
+ 0 cannot read nothing.csv: there is no such file
+ 0 CSV reader 99 is not open (DF_OpenCSV opens one)
+unknown SQL dialect 'oracle' (standard, mysql)
+'name' does not fit in the 2 characters of column 'name'
+unknown JSON form 'tree' (records, lines, columns)
+ 0 column 'd', row 0: '31/12/2567' is not a date like yyyy-mm-dd
+ 0 column 'd', row 0: '31/12/2567' is not a date like hello
+ 51 
+ 0 that is too many dates
+ 0 '2024-13-01' is not a date such as 2024-12-31
+ 0 unknown period 'fortnight' (hour, day, week, month, quarter, year)
+ 0 cannot pick 9 of 3 rows
+ 0 cannot pick that many rows
+ 0 'BKK' should look like old = new
+ 0 the separator cannot be empty
+ 0 no column 'id2' (columns: id, city, full, tags)
+ 0 a window has at least 1 row, not 0
+ 0 column 'city' is text; this needs numbers
+ 0 the edges of the bins must go up
+ 0 unknown aggregation 'average' (sum, mean, count, size, min, max, std, median, first, nunique)
+ 0 expression: the pattern '(' is wrong: regex parse error:
+    (
+    ^
+error: unclosed group
+ 0 expression: left() takes 2 value(s), not 1
+ 0 no column 'nope' (columns: id, city, full, tags)
+ 0 the frames have 3 and 2 rows

@@ -1,0 +1,56 @@
+windows
+  ok: windows.csv
+running values and changes
+  ok: running.csv
+  ok: ranks.csv
+missing values
+  ok: forward.csv
+  ok: back.csv
+  ok: linear.csv
+  ok: linear1.csv
+  ok: forward_city.csv
+statistics
+  ok: corr.csv
+  ok: spearman.csv
+  ok: cov.csv
+  ok: stat.csv
+  ok: groups.csv
+  ok: transform.csv
+  ok: describe_text.csv
+  ok: counts.csv
+bins
+  ok: bins.csv
+other shapes
+  ok: pivot.csv
+  ok: pivot_all.csv
+  ok: pivot_two.csv
+  ok: cross.csv
+  ok: cross_all.csv
+  ok: cross_all_share.csv
+  ok: cross_row.csv
+  ok: cross_col.csv
+  ok: melt.csv
+  ok: melt_names.csv
+  ok: stack.csv
+  ok: transpose.csv
+joins
+  ok: right.csv
+  ok: named_keys.csv
+  ok: semi.csv
+  ok: anti.csv
+  ok: crossed.csv
+  ok: outer.csv
+  ok: inner.csv
+  ok: dup_last.csv
+  ok: dup_none.csv
+dates
+  ok: dates.csv
+  ok: by_day.csv
+  ok: by_week.csv
+  ok: by_month.csv
+  ok: by_quarter.csv
+  ok: by_year.csv
+  ok: by_hour.csv
+texts
+  ok: texts.csv
+ 46 right, 0 wrong

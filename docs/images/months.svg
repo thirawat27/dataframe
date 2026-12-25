@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" font-family="sans-serif">
+<rect width="640" height="400" fill="#ffffff"/>
+<text x="320" y="28" font-size="16" text-anchor="middle" fill="#222222" font-weight="bold">Sales by month</text>
+<text x="47.9" y="348" font-size="11" text-anchor="end" fill="#555555">0</text>
+<line x1="55.9" y1="244" x2="553.2" y2="244" stroke="#e6e6e6" stroke-width="1"/>
+<text x="47.9" y="248" font-size="11" text-anchor="end" fill="#555555">20000</text>
+<line x1="55.9" y1="144" x2="553.2" y2="144" stroke="#e6e6e6" stroke-width="1"/>
+<text x="47.9" y="148" font-size="11" text-anchor="end" fill="#555555">40000</text>
+<line x1="55.9" y1="44" x2="553.2" y2="44" stroke="#e6e6e6" stroke-width="1"/>
+<text x="47.9" y="48" font-size="11" text-anchor="end" fill="#555555">60000</text>
+<line x1="76.6" y1="344" x2="76.6" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="76.6" y="362" font-size="11" text-anchor="middle" fill="#555555">Jan</text>
+<line x1="118.1" y1="344" x2="118.1" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="118.1" y="362" font-size="11" text-anchor="middle" fill="#555555">Feb</text>
+<line x1="159.5" y1="344" x2="159.5" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="159.5" y="362" font-size="11" text-anchor="middle" fill="#555555">Mar</text>
+<line x1="200.9" y1="344" x2="200.9" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="200.9" y="362" font-size="11" text-anchor="middle" fill="#555555">Apr</text>
+<line x1="242.4" y1="344" x2="242.4" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="242.4" y="362" font-size="11" text-anchor="middle" fill="#555555">May</text>
+<line x1="283.8" y1="344" x2="283.8" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="283.8" y="362" font-size="11" text-anchor="middle" fill="#555555">Jun</text>
+<line x1="325.3" y1="344" x2="325.3" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="325.3" y="362" font-size="11" text-anchor="middle" fill="#555555">Jul</text>
+<line x1="366.7" y1="344" x2="366.7" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="366.7" y="362" font-size="11" text-anchor="middle" fill="#555555">Aug</text>
+<line x1="408.2" y1="344" x2="408.2" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="408.2" y="362" font-size="11" text-anchor="middle" fill="#555555">Sep</text>
+<line x1="449.6" y1="344" x2="449.6" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="449.6" y="362" font-size="11" text-anchor="middle" fill="#555555">Oct</text>
+<line x1="491" y1="344" x2="491" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="491" y="362" font-size="11" text-anchor="middle" fill="#555555">Nov</text>
+<line x1="532.5" y1="344" x2="532.5" y2="349" stroke="#333333" stroke-width="1"/>
+<text x="532.5" y="362" font-size="11" text-anchor="middle" fill="#555555">Dec</text>
+<path d="M76.6,344 L76.6,190.3 L118.1,195.7 L118.1,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<path d="M118.1,344 L118.1,195.7 L159.5,150.1 L159.5,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<path d="M159.5,344 L159.5,150.1 L200.9,122.4 L200.9,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<path d="M200.9,344 L200.9,122.4 L242.4,168 L242.4,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<path d="M242.4,344 L242.4,168 L283.8,146.2 L283.8,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<path d="M283.8,344 L283.8,146.2 L325.3,186.7 L325.3,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<path d="M325.3,344 L325.3,186.7 L366.7,88.2 L366.7,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<path d="M366.7,344 L366.7,88.2 L408.2,89.3 L408.2,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<path d="M408.2,344 L408.2,89.3 L449.6,138.2 L449.6,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<path d="M449.6,344 L449.6,138.2 L491,184.9 L491,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<path d="M491,344 L491,184.9 L532.5,80.4 L532.5,344 Z" fill="#4e79a7" fill-opacity="0.3"/>
+<polyline fill="none" stroke="#4e79a7" stroke-width="2" stroke-linejoin="round" points="76.6,190.3 118.1,195.7 159.5,150.1 200.9,122.4 242.4,168 283.8,146.2 325.3,186.7 366.7,88.2 408.2,89.3 449.6,138.2 491,184.9 532.5,80.4"/>
+<circle cx="76.6" cy="190.3" r="3" fill="#4e79a7"/>
+<circle cx="118.1" cy="195.7" r="3" fill="#4e79a7"/>
+<circle cx="159.5" cy="150.1" r="3" fill="#4e79a7"/>
+<circle cx="200.9" cy="122.4" r="3" fill="#4e79a7"/>
+<circle cx="242.4" cy="168" r="3" fill="#4e79a7"/>
+<circle cx="283.8" cy="146.2" r="3" fill="#4e79a7"/>
+<circle cx="325.3" cy="186.7" r="3" fill="#4e79a7"/>
+<circle cx="366.7" cy="88.2" r="3" fill="#4e79a7"/>
+<circle cx="408.2" cy="89.3" r="3" fill="#4e79a7"/>
+<circle cx="449.6" cy="138.2" r="3" fill="#4e79a7"/>
+<circle cx="491" cy="184.9" r="3" fill="#4e79a7"/>
+<circle cx="532.5" cy="80.4" r="3" fill="#4e79a7"/>
+<path d="M159.5,344 L159.5,178.7 L200.9,156 L200.9,344 Z" fill="#f28e2b" fill-opacity="0.3"/>
+<path d="M200.9,344 L200.9,156 L242.4,146.8 L242.4,344 Z" fill="#f28e2b" fill-opacity="0.3"/>
+<path d="M242.4,344 L242.4,146.8 L283.8,145.5 L283.8,344 Z" fill="#f28e2b" fill-opacity="0.3"/>
+<path d="M283.8,344 L283.8,145.5 L325.3,167 L325.3,344 Z" fill="#f28e2b" fill-opacity="0.3"/>
+<path d="M325.3,344 L325.3,167 L366.7,140.4 L366.7,344 Z" fill="#f28e2b" fill-opacity="0.3"/>
+<path d="M366.7,344 L366.7,140.4 L408.2,121.4 L408.2,344 Z" fill="#f28e2b" fill-opacity="0.3"/>
+<path d="M408.2,344 L408.2,121.4 L449.6,105.2 L449.6,344 Z" fill="#f28e2b" fill-opacity="0.3"/>
+<path d="M449.6,344 L449.6,105.2 L491,137.5 L491,344 Z" fill="#f28e2b" fill-opacity="0.3"/>
+<path d="M491,344 L491,137.5 L532.5,134.5 L532.5,344 Z" fill="#f28e2b" fill-opacity="0.3"/>
+<polyline fill="none" stroke="#f28e2b" stroke-width="2" stroke-linejoin="round" points="159.5,178.7 200.9,156 242.4,146.8 283.8,145.5 325.3,167 366.7,140.4 408.2,121.4 449.6,105.2 491,137.5 532.5,134.5"/>
+<circle cx="159.5" cy="178.7" r="3" fill="#f28e2b"/>
+<circle cx="200.9" cy="156" r="3" fill="#f28e2b"/>
+<circle cx="242.4" cy="146.8" r="3" fill="#f28e2b"/>
+<circle cx="283.8" cy="145.5" r="3" fill="#f28e2b"/>
+<circle cx="325.3" cy="167" r="3" fill="#f28e2b"/>
+<circle cx="366.7" cy="140.4" r="3" fill="#f28e2b"/>
+<circle cx="408.2" cy="121.4" r="3" fill="#f28e2b"/>
+<circle cx="449.6" cy="105.2" r="3" fill="#f28e2b"/>
+<circle cx="491" cy="137.5" r="3" fill="#f28e2b"/>
+<circle cx="532.5" cy="134.5" r="3" fill="#f28e2b"/>
+<line x1="55.9" y1="44" x2="55.9" y2="344" stroke="#333333" stroke-width="1"/>
+<line x1="55.9" y1="344" x2="553.2" y2="344" stroke="#333333" stroke-width="1"/>
+<text x="304.6" y="386" font-size="12" text-anchor="middle" fill="#333333">month</text>
+<rect x="565.2" y="45" width="12" height="12" fill="#4e79a7"/>
+<text x="583.2" y="56" font-size="12" text-anchor="start" fill="#333333">sales</text>
+<rect x="565.2" y="65" width="12" height="12" fill="#f28e2b"/>
+<text x="583.2" y="76" font-size="12" text-anchor="start" fill="#333333">mean3</text>
+</svg>

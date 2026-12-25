@@ -1,0 +1,110 @@
+== cells
+number text text 
+a,p,q r
+1,TRUE,x&y
+,,
+2.5,FALSE,
+
+text number 
+same,7
+same,
+,-30000
+
+== a prefix, a cell twice, a text cell that looks like a number, wrong text numbers
+text number 
+p,q r
+007,2
+
+== damaged
+number number 
+1,Unnamed: 1
+,5
+
+number 
+1
+
+error: readers_tmp/s.xlsx: the sheet S is empty
+error: readers_tmp/s.xlsx: the cells of the sheet S are too far apart (999999999 rows, 12356630 columns)
+== JSON
+number number text 
+a,b,c
+1,1,
+,0,
+-2500,,x
+
+text number 
+a,Unnamed
+2,3
+007,4
+
+text text 
+a,b
+12345678901234567890,twice
+
+number text 
+a,b
+1,x
+2,"😀
+"
+
+text 
+value
+1
+two
+""
+false
+
+text 
+col0
+[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+
+error: JSON line 1: nested more than 100 deep
+error: JSON line 1: a value was expected
+error: JSON line 1: a value was expected
+error: JSON line 1: a number is not written as JSON writes it
+error: JSON line 1: a colon was expected behind a name
+error: JSON line 1: a comma or } was expected
+error: JSON line 1: a list of rows holds objects or lists, not both
+error: JSON line 1: a string is not closed
+error: JSON line 1: a string has a wrong escape (\)
+error: JSON line 1: \u takes four hexadecimal digits
+error: JSON line 1: there is more text behind the value
+error: JSON line 2: an object was expected on every line
+== the same texts again and again, quoted and not
+text number 
+k,n
+ab,1
+ab,2
+abc,3
+,4
+ab,5
+
+text 
+k
+"a""b c"
+"last"""
+
+number text 
+k,m
+1,
+2,x
+,
+
+number text 
+a,b
+1,x
+
+error: the CSV text ends inside a quoted field (a quote is not closed)
+== a sheet is the frame as it was when it was added
+number text 
+a,b
+1,x
+2,y
+
+number text 
+a,b
+99,x
+2,changed
+
+== freeing one chart leaves the others alone
+-1  0 -1 

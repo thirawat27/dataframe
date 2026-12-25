@@ -1,14 +1,16 @@
 # dataframe
 
 แพ็กเกจของ [QBNex](https://github.com/thirawat27/QBNex) สำหรับตารางที่คอลัมน์มีชื่อ (ตัวเลขหรือข้อความ)
-แบบ DataFrame ของ pandas อ่านเขียนไฟล์ CSV และ Excel กรอง เรียง จัดกลุ่ม รวมตาราง จัดการค่าที่หายไป
-คำนวณสถิติ และสร้างกราฟเป็น SVG หรือ PNG
+แบบ DataFrame ของ pandas อ่านเขียนไฟล์ CSV, JSON และ Excel กรอง เรียง จัดกลุ่ม รวมตาราง ทำตาราง pivot
+จัดการวันที่และค่าที่หายไป คำนวณค่าแบบเลื่อนหน้าต่างและสถิติ และสร้างกราฟเป็น SVG หรือ PNG
 
 [English](README.md)
 
 ```text
 qbit install dataframe
 ```
+
+แพ็กเกจ [siamtext](https://github.com/thirawat27/siamtext) จะติดตั้งมาให้ด้วย ใช้กับวันที่ภาษาไทย
 
 อัปเดตด้วย `qbit update dataframe` ถ้าอยู่ในโปรเจกต์ (โฟลเดอร์ที่มี `qbnex.toml` ซึ่ง `qbit init` สร้างให้)
 คำสั่ง `qbit install dataframe` จะบันทึกรุ่นไว้ใน `qbnex.lock` ด้วย ทุกเครื่องจึงใช้รุ่นเดียวกัน
@@ -23,7 +25,8 @@ DF_Print DF_GroupBy(df, "city", "salary:mean")
 
 ## Showcase
 
-ทั้งหมดนี้มาจาก [examples/report.bas](examples/report.bas) ซึ่งพิมพ์ตาราง ชื่อชีตของไฟล์ Excel ที่สร้าง และชีตที่อ่านกลับมา:
+ทั้งหมดนี้มาจาก [examples/report.bas](examples/report.bas) ซึ่งพิมพ์ตาราง ชื่อชีตของไฟล์ Excel ที่สร้าง และชีตที่อ่านกลับมา
+แล้วทำหน้า PDF ด้วย [pagecraft](https://github.com/thirawat27/pagecraft) (`qbit install dataframe pagecraft`):
 
 ```text
   month  north  south  east
@@ -47,7 +50,7 @@ Totals
     <td width="50%" align="center"><img src="docs/images/sales_bar.png" width="100%" alt="กราฟแท่ง เป็น PNG"><br>กราฟแท่ง เป็น PNG</td>
   </tr>
   <tr>
-    <td width="50%" align="center"><img src="docs/images/sales_stacked.svg" width="100%" alt="กราฟแท่งซ้อน มีชื่อภาษาไทย เป็น SVG"><br>กราฟแท่งซ้อน มีชื่อภาษาไทย เป็น SVG</td>
+    <td width="50%" align="center"><img src="docs/images/sales_stacked.svg" width="100%" alt="กราฟแท่งซ้อน เป็น SVG"><br>กราฟแท่งซ้อน เป็น SVG</td>
     <td width="50%" align="center"><img src="docs/images/sales_pie.png" width="100%" alt="กราฟวงกลม เป็น PNG"><br>กราฟวงกลม เป็น PNG</td>
   </tr>
   <tr>
@@ -55,16 +58,71 @@ Totals
   </tr>
 </table>
 
+[examples/explore.bas](examples/explore.bas) สำรวจรายการสั่งซื้อหนึ่งปี:
+
+<table align="center">
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/months.svg" width="100%" alt="ยอดรายเดือนกับค่าเฉลี่ยเคลื่อนที่"><br>ยอดรายเดือนกับค่าเฉลี่ยเคลื่อนที่</td>
+    <td width="50%" align="center"><img src="docs/images/quarters.svg" width="100%" alt="ตาราง pivot เป็นแผนที่ความร้อน"><br>ตาราง pivot เป็นแผนที่ความร้อน</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/spread.svg" width="100%" alt="การกระจายของแต่ละเมือง"><br>การกระจายของแต่ละเมือง</td>
+    <td width="50%" align="center"><img src="docs/images/trend.svg" width="100%" alt="จุดกับเส้นแนวโน้ม"><br>จุดกับเส้นแนวโน้ม</td>
+  </tr>
+</table>
+
+## ทำอะไรได้บ้าง
+
+แพ็กเกจมีสามโมดูล `dataframe` มีตาราง ไฟล์ CSV และ Excel การจัดกลุ่ม การรวมตาราง และกราฟ
+อีกสองโมดูลนำ `dataframe` เข้ามาให้เองแล้วเพิ่มความสามารถ โปรแกรมจึงมีเฉพาะส่วนที่ใช้:
+
+| `$IMPORT` | เพิ่ม |
+| --- | --- |
+| `dataframe_analysis` | วันที่ การคำนวณแบบเลื่อนหน้าต่าง อันดับ การแบ่งช่วง ตาราง pivot และการเปลี่ยนรูปตาราง |
+| `dataframe_files` | JSON, HTML, Markdown, SQL, ความกว้างคงที่, `DF_Load` กับ `DF_Save` และการอ่าน CSV ทีละส่วน |
+
+```basic
+'$IMPORT:'dataframe_analysis'
+'$IMPORT:'dataframe_files'
+
+' อ่าน จัดระเบียบ เพิ่มคอลัมน์
+j = DF_ReadJSON("orders.json", "data.items")
+j = DF_ToDate(j, "day", "dd/mm/bbbb")             ' 31/12/2568 -> 2025-12-31
+j = DF_Compute(j, "size", "if(price * qty >= 1000, 'large', 'small')")
+j = DF_Compute(j, "written", "datetext(day, 'd mmmm bbbb', 'th')")
+
+' รายเดือนพร้อมค่าเฉลี่ยเคลื่อนที่ ตารางเมืองกับขนาด และการรวมตาราง
+m = DF_Resample(j, "day", "month", "price:mean, qty:sum as pieces")
+m = DF_Rolling(m, "mean3", "pieces", 3)
+DF_Print DF_Pivot(j, "town", "size", "qty:sum", -1)
+DF_Print DF_Merge(j, towns, "town = name", "left")
+
+' ส่งออก
+PRINT DF_ToMarkdown$(m)
+DF_Save m, "months.json"
+DF_SaveXLSX j, "orders.xlsx", "Orders", "", "day:date, price:money", "freeze, filter"
+```
+
+ไฟล์ที่ใหญ่เกินหน่วยความจำอ่านทีละส่วนได้ (`DF_OpenCSV`, `DF_ReadPart`) คอลัมน์ที่ระบุชื่อ
+ในอาร์กิวเมนต์สุดท้ายของ `DF_ReadCSV` จะเป็นข้อความตามที่เขียนไว้ (`007`, `NA`) ส่วน `DF_AddRow` กับ `DF_DropRow`
+ใช้เพิ่มและลบทีละแถว ข้อมูลใน array เข้าออกด้วย
+`DF_AddNumbers`, `DF_AddTexts`, `DF_GetNumbers` และ `DF_GetTexts` ฟังก์ชัน `DF_ToHTML$`, `DF_ToMarkdown$`,
+`DF_ToJSON$`, `DF_ChartSVG$` และ `DF_ChartPNG$` คืนเป็นข้อความ นำไปใช้ในหน้าเว็บหรือบอตได้ทันที
+
+**ทุกฟังก์ชันอยู่ใน [docs/reference.md](docs/reference.md)** (ภาษาอังกฤษ) พร้อมบอกว่าอยู่ในโมดูลไหน รวมถึงอันดับ ควอนไทล์ การแบ่งช่วง สหสัมพันธ์
+การเปลี่ยนแปลงระหว่างแถว วิธีเติมค่าที่หายไป และฟังก์ชันในนิพจน์
+
 ## กราฟ
 
-มีกราฟเส้น แท่ง (วางข้างกันหรือซ้อนกัน) จุด วงกลม และฮิสโทแกรม บันทึกเป็น SVG หรือ PNG พร้อมชื่อกราฟ
+มีกราฟเส้น พื้นที่ แท่ง (วางข้างกัน ซ้อนกัน หรือแนวนอน) จุด (มีเส้นแนวโน้มได้) วงกลม ฮิสโทแกรม กล่อง
+และแผนที่ความร้อน บันทึกเป็น SVG หรือ PNG พร้อมชื่อกราฟ
 ชื่อแกน คำอธิบายสี สเกลเลขกลม สี และขนาด คำสั่งเดียววาดคอลัมน์ของตารางได้เลย
 ถ้าต้องการปรับละเอียดให้ใช้ handle ของกราฟ และใช้กับ array ได้ด้วย:
 
 ```basic
 DF_Plot df, "line", "month", "north, south", "sales.svg", "Sales by month"
 
-c = DF_Chart("stacked", "ยอดขาย")               ' line bar stacked scatter pie hist
+c = DF_Chart("stacked", "ยอดขาย")               ' line area bar hbar stacked scatter pie hist box heatmap
 DF_ChartFrame c, df, "month", "north, south"   ' คอลัมน์แกน x (กลุ่มหรือตัวเลข) และคอลัมน์แกน y
 DF_ChartLabels c, "Month", "Units"
 DF_ChartColors c, "#1b9e77, #d95f02"           ' หรือ red, navy, ... ที่เหลือใช้ชุดสีในตัว
@@ -78,7 +136,8 @@ h = DF_Chart("hist", "Heights"): DF_ChartSeries h, "cm", v(): DF_ChartBins h, 12
 
 `DF_ChartCategories c, names$` ตั้งชื่อแท่งหรือชิ้น (บรรทัดละชื่อ แบบที่ `DF_Unique$` ให้มา)
 `DF_ChartLegend c, 0` ซ่อนคำอธิบายสี (ปกติแสดงเมื่อมีหลายชุดข้อมูลหรือเป็นกราฟวงกลม)
-`DF_ChartSVG$(c)` คืนข้อความ SVG สีเขียนเป็น `#rgb`, `#rrggbb` หรือชื่อสีพื้นฐาน (black white red green blue
+`DF_ChartTrend c, 1` วาดเส้นตรงที่เข้ากับจุดมากที่สุด `DF_ChartSVG$(c)` คืนข้อความ SVG
+และ `DF_ChartPNG$(c)` คืนไบต์ของไฟล์ PNG สีเขียนเป็น `#rgb`, `#rrggbb` หรือชื่อสีพื้นฐาน (black white red green blue
 yellow orange purple gray brown pink cyan magenta navy teal) นอกเหนือจากนี้เป็น error
 ค่าอนันต์และเลขที่เกิน 1E+300 ถูกข้ามไปเหมือนค่าที่หายไป ข้อความใน SVG เป็น `<text>` จริงแบบ UTF-8
 จึงแสดงภาษาไทยและภาษาอื่นได้ ส่วน PNG (RGB, deflate) โมดูลวาดเองด้วยฟอนต์ 8 x 16 ในตัว
@@ -90,6 +149,7 @@ yellow orange purple gray brown pink cyan magenta navy teal) นอกเหน�
 DF_SaveXLSX df, "people.xlsx", "People"         ' ชีตเดียว
 DF_AddSheet df, "People"                        ' หลายชีตในไฟล์เดียว
 DF_AddSheet totals, "Totals", "24, 12"          ' ความกว้างคอลัมน์เป็นจำนวนตัวอักษร ("" คือพอดีข้อความ)
+DF_AddSheet days, "Days", "", "day:date, price:money", "freeze, filter"  ' รูปแบบเซลล์ และหัวตารางที่ค้างไว้
 DF_SaveSheets "report.xlsx"
 PRINT DF_XLSXSheets$("report.xlsx")             ' ชื่อชีต บรรทัดละชื่อ
 t = DF_ReadXLSX("report.xlsx", "Totals")        ' ชีตตามชื่อ หรือชีตแรก
@@ -99,13 +159,16 @@ t = DF_ReadXLSX("report.xlsx", "Totals")        ' ชีตตามชื่อ
 ตอนอ่านรับทั้ง shared string, inline string, ตัวเลข, TRUE/FALSE (เป็นข้อความ) เซลล์ว่าง และเซลล์ error (ค่าที่หายไป)
 คอลัมน์ที่เป็นตัวเลขจะเป็นคอลัมน์ตัวเลขเหมือน `DF_ReadCSV` เซลล์ข้อความยังเป็นข้อความเสมอไม่ว่าหน้าตาเป็นอย่างไร
 (`0812345678`, `007`, `None`) มีเฉพาะคอลัมน์ที่เซลล์อื่นเป็นตัวเลขเท่านั้นที่ N/A, NaN, null และคำทำนองนี้หมายถึงค่าที่หายไป
-วันที่ยังเป็นตัวเลข (จำนวนวันนับจากปี 1900 ตามที่ Excel เก็บ) `DF_SaveXLSX` ไม่ยุ่งกับชีตที่เพิ่มด้วย `DF_AddSheet`
+วันที่ยังเป็นตัวเลข (จำนวนวันนับจากปี 1900 ตามที่ Excel เก็บ) แปลงเป็นวันที่ได้ด้วย `DF_ToDate(df, "day", "excel")` ของ `dataframe_analysis` ส่วน `DF_SaveXLSX` ไม่ยุ่งกับชีตที่เพิ่มด้วย `DF_AddSheet`
 ส่วน `DF_SaveSheets` เริ่มสมุดงานใหม่ทุกครั้ง แม้เขียนไฟล์ไม่สำเร็จ ไฟล์เดิมถูกแทนที่เมื่อไฟล์ใหม่สมบูรณ์แล้วเท่านั้น
 กราฟและไฟล์ Excel สร้างด้วยโมดูล BASIC ล้วน (ไฟล์ Excel ใช้โมดูลมาตรฐาน `zip`)
 
-[examples/report.bas](examples/report.bas) สร้างกราฟห้าแบบและสมุดงานหนึ่งไฟล์
+[examples/report.bas](examples/report.bas) สร้างกราฟห้าแบบ สมุดงานหนึ่งไฟล์ และ PDF
 
 ## เรื่องที่ควรรู้
+
+ตารางอยู่ในหน่วยความจำทั้งหมด ตัวเลขใช้ 8 ไบต์ ข้อความใช้ 4 ไบต์ และข้อความที่ไม่ซ้ำกันเก็บไว้อย่างละชุด
+`DF_ReadCSV` ถือทั้งไฟล์ไว้ระหว่างอ่าน ไฟล์ที่ใหญ่กว่านั้นใช้ `DF_OpenCSV` อ่านทีละส่วน
 
 คอลัมน์ตัวเลขเก็บค่าเป็น DOUBLE คอลัมน์ CSV ที่มีเลขจำนวนเต็มซึ่ง DOUBLE เก็บให้ตรงไม่ได้
 (เช่นรหัส `1234567890123456789`) จึงเป็นคอลัมน์ข้อความ ถ้าต้องการตัวเลขให้ใช้ `DF_AsType df, "id", "number"`
@@ -118,24 +181,27 @@ t = DF_ReadXLSX("report.xlsx", "Totals")        ' ชีตตามชื่อ
 ตัวเลขเข้าออกเป็นข้อความ (`DF_Values$`, `DF_FromValues`): บรรทัดแรกคือขนาด แล้วตามด้วยบรรทัดละแถว
 โมดูล `dfai` ของแพ็กเกจ [mlkit](https://github.com/thirawat27/mlkit) แปลงตารางเป็น tensor และแปลงกลับ
 
+ใช้ใน web build (`qb web`) ไม่ได้ เพราะโมดูล `zip`, `hash` และ `utf8` ที่แพ็กเกจใช้เป็นแบบ native
+
 แพ็กเกจเขียนด้วย BASIC ล้วน โปรแกรมที่ใช้โมดูลนี้จึงไม่ต้องมีไลบรารีวางไว้ข้าง ๆ
 (รุ่นก่อน 0.3.0 มีไลบรารี Rust ชื่อ `qb_dataframe` ฟังก์ชันเหมือนเดิม)
-คำอธิบายของทุกฟังก์ชันอยู่ใน
-[คู่มือโมดูล](https://github.com/thirawat27/QBNex/blob/main/docs/manual/th/stdlib.md#dataframe)
+คำอธิบายของทุกฟังก์ชันอยู่ใน [docs/reference.md](docs/reference.md)
 
 ## โครงสร้าง
 
 | ที่อยู่ | คืออะไร |
 | --- | --- |
-| `bas/` | ตัวโมดูล |
+| `bas/` | โมดูลทั้งสาม |
+| `docs/reference.md` | ทุกฟังก์ชัน (ภาษาอังกฤษ) |
 | `docs/images/` | กราฟในหน้านี้ ซึ่งตัวอย่างสร้างขึ้น |
 | `examples/` | โปรแกรมที่ใช้แพ็กเกจ |
-| `tests/frame/` | ข้อมูลทดสอบและผลลัพธ์ของ pandas (`gen_expected.py` สร้างและรวมไว้ใน `tests/cases/pandas.in`) |
+| `tests/frame/` | ข้อมูลทดสอบและผลลัพธ์ของ pandas (`gen_expected.py` สร้างและรวมไว้ใน `tests/cases/pandas.in` ส่วน `gen_features.py` สร้าง `features.in`) |
 | `tests/cases/` | โปรแกรมพร้อมผลที่ต้องได้ ซึ่ง CI รันด้วย QBNex |
 
 ## การทดสอบ
 
-ถ้าจะลองสิ่งที่แก้กับ QBNex ให้ติดตั้งโฟลเดอร์นี้: `qbit install .` แล้วรันโปรแกรมทดสอบด้วยตัวรัน conformance
+ถ้าจะลองสิ่งที่แก้กับ QBNex ให้ติดตั้งโฟลเดอร์นี้และแพ็กเกจที่ชุดทดสอบกับตัวอย่างใช้:
+`qbit install .` และ `qbit install qbtest pagecraft` แล้วรันโปรแกรมทดสอบด้วยตัวรัน conformance
 ในสำเนาของ [QBNex](https://github.com/thirawat27/QBNex) ที่อยู่ข้างกัน:
 
 ```text
