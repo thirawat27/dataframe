@@ -169,7 +169,13 @@ stay numbers (days since 1900, as Excel keeps them); `DF_ToDate(df, "day", "exce
 A file is replaced only when the new one is complete. Charts and Excel files are made by
 the BASIC module (Excel files with the standard `zip` module).
 
-[examples/report.bas](examples/report.bas) makes five charts, a workbook and a PDF.
+[examples/report.bas](examples/report.bas) makes five charts, a workbook and a PDF. More examples:
+
+| | |
+|---|---|
+| [clean](examples/clean.bas) | answers of a survey put in order: letter cases, missing values, doubles, several words in a cell |
+| [orders](examples/orders.bas) | joins customers, products and orders, writes the bills as SQL, adds up 50,000 rows in parts |
+| [prices](examples/prices.bas) | the price of a share: moving means, the deepest fall, the best months, two charts and an Excel file |
 
 ## Classes
 
