@@ -171,6 +171,35 @@ the BASIC module (Excel files with the standard `zip` module).
 
 [examples/report.bas](examples/report.bas) makes five charts, a workbook and a PDF.
 
+## Classes
+
+The module `dataframe_class` has the class `DataFrame`: the calls of the three other modules without
+`DF_` and without handles, and they are chained.
+
+```basic
+'$IMPORT:'dataframe_class'
+DIM people AS NEW DataFrame("people.csv"), pay AS DataFrame
+pay = people.Filter("age >= 18").GroupBy("dept", "salary:mean as pay").Sort("pay", -1)
+pay.Print
+PRINT pay.Rows; pay.GetText(0, "dept")
+pay.Save "pay.xlsx"
+```
+
+A variable of the class is a reference: `b = a` names the same frame, and `a.Copy` makes another. The
+memory of a frame does not come back by itself. A program that goes on for long, such as a server or
+a long loop, puts a mark before the work and releases it after, which frees every frame that was made in
+between, also those in the middle of a chain. `df.Keep` keeps one, `df.Free` frees one:
+
+```basic
+mark = DataFrame.Mark
+total = total + DataFrame.ReadCSV(f$).Filter("ok = 1").Stat("sales", "sum")
+DataFrame.Release mark
+```
+
+`df.Raw` is the handle inside, for the calls that are not in the class (charts, workbooks of several
+sheets), and `DataFrame.Of(handle)` makes an object of a handle. Classes need a QBNex newer than 3.1.0;
+the other modules work without them.
+
 ## Notes
 
 A frame is in memory as a whole: 8 bytes for a number, 4 for a text, and each different text once
@@ -199,7 +228,7 @@ Every function is described in the [reference](docs/reference.md).
 
 | Path | What |
 | --- | --- |
-| `bas/` | The three modules |
+| `bas/` | The modules |
 | `docs/reference.md` | Every function |
 | `docs/images/` | The charts of this page, made by the examples |
 | `examples/` | Programs that use the package |

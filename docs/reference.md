@@ -14,11 +14,33 @@ A missing value is NaN in a number column and `""` in a text column.
 
 | `$IMPORT` | has |
 |---|---|
-| `dataframe` | everything that is not in one of the two rows below |
+| `dataframe` | everything that is not in one of the rows below |
 | `dataframe_analysis` | `DF_Fill DF_Rolling DF_Expanding DF_Ewm DF_Cumulative DF_Shift DF_Diff DF_PctChange DF_Rank DF_Stat DF_Quantile DF_Transform DF_Cut DF_QCut DF_Sample DF_Pivot DF_CrossTab DF_Melt DF_Stack DF_Transpose DF_SplitColumn DF_Explode DF_ConcatColumns DF_Cross DF_Map DF_Replace DF_ToDate DF_Resample DF_DateRange` |
 | `dataframe_files` | `DF_Load DF_Save DF_ReadJSON DF_ParseJSON DF_SaveJSON DF_ToJSON DF_ToHTML DF_ToMarkdown DF_ToSQL DF_ToFixed DF_ReadFixed DF_ParseFixed DF_OpenCSV DF_ReadPart DF_CloseCSV` |
+| `dataframe_class` | the class `DataFrame`, see [below](#the-class-dataframe) |
 
-The last two bring `dataframe` along. A program may import all three.
+The modules after the first bring `dataframe` along. A program may import all of them.
+
+## The class DataFrame
+
+`'$IMPORT:'dataframe_class'` brings the three other modules along and needs a QBNex newer than 3.1.0.
+A call `DF_Name(df, ...)` is written `df.Name(...)`, with the same values and errors. A call that
+gives a frame gives an object, so calls are chained, and a second frame is an object too:
+`a.Merge(b, "id")`. What is different:
+
+| | |
+|---|---|
+| `NEW DataFrame([fileName$])` | the frame of a file, as `DF_Load`; without a name an empty one, as `DF_New` |
+| `DataFrame.Load ReadCSV ParseCSV ReadXLSX ReadJSON ParseJSON ReadFixed ParseFixed FromValues DateRange` | belong to the class: `df = DataFrame.ParseCSV(text$)` |
+| `DataFrame.Mark` | a number for this moment |
+| `DataFrame.Release mark` | frees every frame the class made since then, but those with `Keep`; their variables are used no more |
+| `df.Keep` | `Release` leaves this frame alone; gives the frame again |
+| `df.Free` | frees this frame |
+| `df.Raw`, `DataFrame.Of(handle)` | the handle of an object, and an object for a handle. The handle then belongs to the object: `df.Free`, not `DF_Free` |
+
+`b = a` names the same frame, and `a.Copy` makes another. `Clone` copies the object, not the frame: do
+not use it here. Charts, `DF_SaveSheets`, `DF_XLSXSheets`, `DF_Classes` and `DF_OpenCSV` with its calls are
+not in the class: they work with handles, `df.Raw` and `DataFrame.Of(handle)`.
 
 ## Errors
 
