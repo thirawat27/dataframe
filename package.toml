@@ -1,6 +1,6 @@
 [package]
 name = "dataframe"
-version = "1.0.0"
+version = "1.1.0"
 description = "Tables of named columns (numbers or text), like a pandas DataFrame: CSV and Excel files, filters, sorting, groupby, merge, missing values, charts as SVG and PNG"
 license = "MIT"
 qbnex = ">=2.7.0"
@@ -12,6 +12,7 @@ repository = "https://github.com/thirawat27/dataframe"
 dataframe = "bas/dataframe.bas"
 dataframe_analysis = "bas/dataframe_analysis.bas"
 dataframe_files = "bas/dataframe_files.bas"
+dataframe_class = "bas/dataframe_class.bas"
 
 [dependencies]
 siamtext = "^1.0.0"

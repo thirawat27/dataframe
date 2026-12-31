@@ -5,6 +5,12 @@ All notable changes to dataframe are listed here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-31
+
+### Added
+
+- Module `dataframe_class`: the class `DataFrame`, with the calls of the other modules, chained and without handles, and `DataFrame.Mark` and `DataFrame.Release` for the memory of a long program. It needs a QBNex newer than 3.1.0; the other modules do not.
+
 ## [1.0.0] - 2026-12-26
 
 ### Added
